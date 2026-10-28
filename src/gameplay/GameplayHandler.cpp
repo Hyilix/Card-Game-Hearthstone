@@ -24,6 +24,10 @@ Player *GameplayHandler::get_player2() {
     return player2;
 }
 
+void GameplayHandler::update(int deltaTimeSeconds) {
+
+}
+
 Player *GameplayHandler::current_player_turn() {
     return (turn & 1) ? player2 : player1;
 }

@@ -24,5 +24,4 @@ class Card {
         int damage;
 
         int mana_cost;
-
 };

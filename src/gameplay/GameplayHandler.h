@@ -1,7 +1,7 @@
 #pragma once
 
-#include "lab_m1/Tema1/src/player/Player.h"
-#include "lab_m1/Tema1/src/field/Field.h"
+#include "player/Player.h"
+#include "field/Field.h"
 
 class GameplayHandler {
     public:
@@ -11,6 +11,9 @@ class GameplayHandler {
         unsigned int get_turn();
         Player *get_player1();
         Player *get_player2();
+
+        void update(int deltaTimeSeconds);
+
     private:
         Player *player1;
         Player *player2;

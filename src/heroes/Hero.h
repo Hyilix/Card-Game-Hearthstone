@@ -1,6 +1,6 @@
 #pragma once
 
-#include "lab_m1/Tema1/src/cards/Card.h"
+#include "cards/Card.h"
 
 class Hero : public Card {
     public:
