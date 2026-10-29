@@ -15,10 +15,11 @@ class GameplayHandler {
         void update(int deltaTimeSeconds);
 
     private:
-        Player *player1;
-        Player *player2;
+        Player *player1 = nullptr;
+        Player *player2 = nullptr;
 
         unsigned int turn;
+        bool plr1_first = false;
 
         Player *current_player_turn();
         void advance_turn();

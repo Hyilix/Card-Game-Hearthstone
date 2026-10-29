@@ -8,16 +8,30 @@
 
 #include "render/color/Color.h"
 
-namespace object2D {
+#define TO_3D(vec2) (glm::vec3((vec2).x, (vec2).y, 0))
+
+namespace object2d {
     // Create a triangle from a set of vertices
     Mesh *CreateTriangle(const std::string name,
-                        const std::array<glm::vec3, 3> &verts,
-                        const std::array<Color, 3> &colors,
+                        const std::array<glm::vec2, 3> &verts,
+                        const std::array<color::Color, 3> &colors,
+                        bool fill = true);
+
+    Mesh *CreateTriangle(const std::string name,
+                        const std::array<glm::vec2, 3> &verts,
+                        const color::Color &color,
                         bool fill = true);
 
     Mesh *CreateSquare(const std::string name,
-                        glm::vec3 corner,
+                        glm::vec2 corner,
                         float length,
-                        Color color,
-                        bool fiil = true);
+                        const color::Color &color,
+                        bool fill = true);
+
+    Mesh *CreateRectangle(const std::string name,
+                        glm::vec2 corner,
+                        float length,
+                        float height,
+                        const color::Color &color,
+                        bool fill = true);
 }

@@ -3,13 +3,18 @@
 #include <iostream>
 
 #include "components/simple_scene.h"
-#include "utils/glm_utils.h""
+#include "utils/glm_utils.h"
 #include "utils/gl_utils.h"
 #include "core/engine.h"
 
 #include "gameplay/GameplayHandler.h"
-#include "object2d/object2d.h"
-#include "transform2D.h"
+#include "render/handle/RenderHandler.h"
+#include "render/color/Color.h"
+#include "object2d/complex_shape/ComplexShape.h"
+
+#define LINE_WIDTH 2
+
+#define DEFAULT_SHADER shaders["VertexColor"]
 
 class Tema1 : public gfxc::SimpleScene {
     public:
@@ -35,7 +40,14 @@ class Tema1 : public gfxc::SimpleScene {
         void OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY) override;
         void OnWindowResize(int width, int height) override;
 
+        // Render wrap
+        void render_shape(Mesh *mesh, const glm::mat3 &modelMatrix, Shader *shader);
+        void render_shape(Mesh *mesh, const glm::mat3 &modelMatrix, const color::Color &color);
+        void render_shape(const ComplexShape &shape, const glm::mat3 &modelMatrix, Shader *shader);
+        void render_shape(const ComplexShape &shape, const glm::mat3 &modelMatrix, const color::Color &color);
+
         // Gameplay handler
-        GameplayHandler *gameplay_handler;
+        GameplayHandler *gameplay_handler = nullptr;
+        RenderHandler *render_handler = nullptr;
     };
 

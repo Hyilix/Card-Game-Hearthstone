@@ -1,15 +1,18 @@
 #include "Tema1.h"
-#include "utils/gl_utils.h"
 
 Tema1::Tema1() {
     gameplay_handler = new GameplayHandler();
+    render_handler = new RenderHandler();
 }
 
 Tema1::~Tema1() {
     delete gameplay_handler;
+    delete render_handler;
 }
 
 void Tema1::Init() {
+    glLineWidth(LINE_WIDTH);
+
     // TODO: Implement your own camera
     glm::ivec2 resolution = window->GetResolution();
     auto camera = GetSceneCamera();
@@ -19,20 +22,16 @@ void Tema1::Init() {
     camera->Update();
     GetCameraInput()->SetActive(false);
 
-    // Init the shapes
-    Mesh *trig_fill = object2D::CreateTriangle("trig_fill", 
-            { glm::vec3(0, 0, 0), glm::vec3(100, 0, 0), glm::vec3(0, 100, 0)},
-            { Color(255, 0, 0), Color(0, 255, 0), Color(0, 0, 255)},
-            false);
-    AddMeshToList(trig_fill);
+    // Load all meshes that the game needs
+    auto meshes = render_handler->load_meshes(
+        resolution,
+        gameplay_handler->get_player1(),
+        gameplay_handler->get_player2()
+    );
 
-    Mesh *square = object2D::CreateSquare(
-            "square",
-            glm::vec3(500, 500, 0),
-            50,
-            Color(255, 255, 0),
-            true);
-    AddMeshToList(square);
+    for (Mesh *m : meshes) {
+        AddMeshToList(m);
+    }
 }
 
 void Tema1::FrameStart() {
@@ -49,10 +48,8 @@ void Tema1::FrameStart() {
 void Tema1::Update(float deltaTimeSeconds) {
     gameplay_handler->update(deltaTimeSeconds);
 
-    glm::mat3 modelMatrix = glm::mat3(1);
-    // modelMatrix *= transform2D::Translate(100, 100);
-
-    RenderMesh2D(meshes["square"], shaders["VertexColor"], modelMatrix);
+    glm::mat3 matrix = glm::mat3(1);
+    render_shape(meshes["field1"], matrix, DEFAULT_SHADER);
 }
 
 void Tema1::FrameEnd() {
@@ -89,4 +86,29 @@ void Tema1::OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY) {
 
 void Tema1::OnWindowResize(int width, int height) {
 
+}
+
+// Wrap over RenderMesh2D to support custom Color and ComplexShape implemenetations
+void Tema1::render_shape(Mesh *mesh, const glm::mat3 &modelMatrix, Shader *shader) {
+    RenderMesh2D(mesh, shader, modelMatrix);
+}
+
+void Tema1::render_shape(Mesh *mesh, const glm::mat3 &modelMatrix, const color::Color &color) {
+    RenderMesh2D(mesh, modelMatrix, color.to_vec3());
+}
+
+void Tema1::render_shape(const ComplexShape &shape, const glm::mat3 &modelMatrix, Shader *shader) {
+    glm::mat3 group = modelMatrix * shape.group_matrix();
+
+    for (auto &part : shape.get_parts()) {
+        render_shape(part.mesh, group * part.local, shader);
+    }
+}
+
+void Tema1::render_shape(const ComplexShape &shape, const glm::mat3 &modelMatrix, const color::Color &color) {
+    glm::mat3 group = modelMatrix * shape.group_matrix();
+
+    for (auto &part : shape.get_parts()) {
+        render_shape(part.mesh, group * part.local, color);
+    }
 }

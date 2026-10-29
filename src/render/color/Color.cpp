@@ -1,20 +1,22 @@
 #include "Color.h"
 
-Color::Color() {
-    r = 0;
-    g = 0;
-    b = 0;
-}
+using namespace color;
 
-Color::Color(glm::uint8_t _r, glm::uint8_t _g, glm::uint8_t _b) {
-    r = _r;
-    g = _g;
-    b = _b;
-}
-
-Color::~Color() {
-
-}
+// Color::Color() {
+//     r = 0;
+//     g = 0;
+//     b = 0;
+// }
+//
+// Color::Color(glm::uint8_t _r, glm::uint8_t _g, glm::uint8_t _b) {
+//     r = _r;
+//     g = _g;
+//     b = _b;
+// }
+//
+// Color::~Color() {
+//
+// }
 
 Color Color::from_normalized(float _r, float _g, float _b) {
     return Color(to_byte(_r), to_byte(_g), to_byte(_b));

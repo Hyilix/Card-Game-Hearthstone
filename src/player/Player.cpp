@@ -20,3 +20,12 @@ Player::~Player() {
         delete c;
     }
 }
+
+Field *Player::get_field() {
+    return field;
+}
+
+void Player::add_mana(glm::uint8_t amount) {
+    mana_max += amount;
+    mana += amount;
+}
