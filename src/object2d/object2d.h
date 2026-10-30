@@ -28,10 +28,23 @@ namespace object2d {
                         const color::Color &color,
                         bool fill = true);
 
+    Mesh *CreateSquare(const std::string name,
+                        glm::vec2 corner,
+                        float length,
+                        const std::array<color::Color, 4> &color,
+                        bool fill = true);
+
     Mesh *CreateRectangle(const std::string name,
                         glm::vec2 corner,
                         float length,
                         float height,
                         const color::Color &color,
+                        bool fill = true);
+
+    Mesh *CreateRectangle(const std::string name,
+                        glm::vec2 corner,
+                        float length,
+                        float height,
+                        const std::array<color::Color, 4> &color,
                         bool fill = true);
 }

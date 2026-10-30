@@ -24,3 +24,9 @@ class GameplayHandler {
         Player *current_player_turn();
         void advance_turn();
 };
+
+// // random deck of 30
+// std::vector<Card *> deck;
+// for (int i = 0; i < 30; i++) {
+//     deck.push_back(new Card((CardId)(rand() % (int)CardId::Count)));
+// }

@@ -8,6 +8,8 @@
 #include "heroes/Hero.h"
 #include "field/Field.h"
 
+#define MANA_CAP 10
+
 class Player {
     public:
         Player();

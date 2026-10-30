@@ -1,8 +1,8 @@
 #pragma once
 
-#include "cards/Card.h"
+#include "units/Unit.h"
 
-class Hero : public Card {
+class Hero : public Unit {
     public:
         Hero();
 

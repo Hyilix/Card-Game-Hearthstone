@@ -18,11 +18,11 @@ const std::vector<ComplexShape::Part> &ComplexShape::get_parts() const {
 bool ComplexShape::add_mesh(Mesh *mesh) {
     auto name = mesh->GetMeshID();
 
-    for (Part &p : parts) {
-        if (p.mesh->GetMeshID() == name) {
-            return false;
-        }
-    }
+    // for (Part &p : parts) {
+    //     if (p.mesh->GetMeshID() == name) {
+    //         return false;
+    //     }
+    // }
 
     parts.push_back({ mesh, transform2d::Translate(corner.x, corner.y) });
 
@@ -33,4 +33,28 @@ glm::mat3 ComplexShape::group_matrix() const {
     return transform2d::Translate(corner.x, corner.y) *
            transform2d::Rotate(rotation) *
            transform2d::Scale(scale.x, scale.y);
+}
+
+void ComplexShape::move_by(glm::vec2 amount) {
+    corner += amount;
+}
+
+void ComplexShape::rotate_by(float amount) {
+    rotation += amount;
+}
+
+void ComplexShape::scale_by(glm::vec2 amount) {
+    scale += amount;
+}
+
+void ComplexShape::move_at(glm::vec2 amount) {
+    corner = amount;
+}
+
+void ComplexShape::rotate_at(float amount) {
+    rotation = amount;
+}
+
+void ComplexShape::scale_at(glm::vec2 amount) {
+    scale = amount;
 }

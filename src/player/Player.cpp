@@ -26,6 +26,13 @@ Field *Player::get_field() {
 }
 
 void Player::add_mana(glm::uint8_t amount) {
-    mana_max += amount;
+    if (mana_max < MANA_CAP) {
+        mana_max += amount;
+    }
+
     mana += amount;
+
+    if (mana > mana_max) {
+        mana = mana_max;
+    }
 }

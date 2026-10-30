@@ -43,8 +43,8 @@ class Tema1 : public gfxc::SimpleScene {
         // Render wrap
         void render_shape(Mesh *mesh, const glm::mat3 &modelMatrix, Shader *shader);
         void render_shape(Mesh *mesh, const glm::mat3 &modelMatrix, const color::Color &color);
-        void render_shape(const ComplexShape &shape, const glm::mat3 &modelMatrix, Shader *shader);
-        void render_shape(const ComplexShape &shape, const glm::mat3 &modelMatrix, const color::Color &color);
+        void render_shape(ComplexShape *shape, const glm::mat3 &modelMatrix, Shader *shader);
+        void render_shape(ComplexShape *shape, const glm::mat3 &modelMatrix, const color::Color &color);
 
         // Gameplay handler
         GameplayHandler *gameplay_handler = nullptr;

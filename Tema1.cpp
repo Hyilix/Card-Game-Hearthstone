@@ -24,7 +24,7 @@ void Tema1::Init() {
 
     // Load all meshes that the game needs
     auto meshes = render_handler->load_meshes(
-        resolution,
+        resolution, LINE_WIDTH,
         gameplay_handler->get_player1(),
         gameplay_handler->get_player2()
     );
@@ -36,7 +36,7 @@ void Tema1::Init() {
 
 void Tema1::FrameStart() {
     // Clear screen
-    glClearColor(0, 0, 0, 1);
+    glClearColor(0, 0, 0.15f, 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     // TODO: Move this from framestart to other functions?
@@ -49,7 +49,7 @@ void Tema1::Update(float deltaTimeSeconds) {
     gameplay_handler->update(deltaTimeSeconds);
 
     glm::mat3 matrix = glm::mat3(1);
-    render_shape(meshes["field1"], matrix, DEFAULT_SHADER);
+    render_shape(render_handler->get_background(), matrix, DEFAULT_SHADER);
 }
 
 void Tema1::FrameEnd() {
@@ -97,18 +97,18 @@ void Tema1::render_shape(Mesh *mesh, const glm::mat3 &modelMatrix, const color::
     RenderMesh2D(mesh, modelMatrix, color.to_vec3());
 }
 
-void Tema1::render_shape(const ComplexShape &shape, const glm::mat3 &modelMatrix, Shader *shader) {
-    glm::mat3 group = modelMatrix * shape.group_matrix();
+void Tema1::render_shape(ComplexShape *shape, const glm::mat3 &modelMatrix, Shader *shader) {
+    glm::mat3 group = modelMatrix * shape->group_matrix();
 
-    for (auto &part : shape.get_parts()) {
+    for (auto &part : shape->get_parts()) {
         render_shape(part.mesh, group * part.local, shader);
     }
 }
 
-void Tema1::render_shape(const ComplexShape &shape, const glm::mat3 &modelMatrix, const color::Color &color) {
-    glm::mat3 group = modelMatrix * shape.group_matrix();
+void Tema1::render_shape(ComplexShape *shape, const glm::mat3 &modelMatrix, const color::Color &color) {
+    glm::mat3 group = modelMatrix * shape->group_matrix();
 
-    for (auto &part : shape.get_parts()) {
+    for (auto &part : shape->get_parts()) {
         render_shape(part.mesh, group * part.local, color);
     }
 }
