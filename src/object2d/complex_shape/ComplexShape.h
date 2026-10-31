@@ -23,6 +23,8 @@ class ComplexShape {
 
         glm::mat3 group_matrix() const;
 
+        std::vector<Mesh *> get_meshes();
+
         void move_by(glm::vec2 amount);
         void rotate_by(float amount);
         void scale_by(glm::vec2 amount);
@@ -30,6 +32,8 @@ class ComplexShape {
         void move_at(glm::vec2 amount);
         void rotate_at(float amount);
         void scale_at(glm::vec2 amount);
+
+        glm::vec2 get_corner();
 
     private:
         std::vector<Part> parts;

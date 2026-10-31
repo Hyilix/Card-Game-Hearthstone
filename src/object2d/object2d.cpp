@@ -13,6 +13,7 @@ Mesh *object2d::CreateTriangle(
         VertexFormat(TO_3D(verts[1]), colors[1].to_vec3()),
         VertexFormat(TO_3D(verts[2]), colors[2].to_vec3()),
     };
+    object2d::LEVEL++;
 
     std::vector<unsigned int> indices {
         0, 1, 2,
@@ -69,6 +70,7 @@ Mesh *object2d::CreateRectangle(
         VertexFormat(TO_3D(corner) + glm::vec3(length, height, 0), color.to_vec3()),
         VertexFormat(TO_3D(corner) + glm::vec3(0, height, 0), color.to_vec3()),
     };
+    object2d::LEVEL++;
 
     std::vector<unsigned int> indices {
         0, 1, 2, 3
@@ -102,6 +104,7 @@ Mesh *object2d::CreateRectangle(
         VertexFormat(TO_3D(corner) + glm::vec3(length, height, 0), color[2].to_vec3()),
         VertexFormat(TO_3D(corner) + glm::vec3(0, height, 0), color[3].to_vec3()),
     };
+    object2d::LEVEL++;
 
     std::vector<unsigned int> indices {
         0, 1, 2, 3

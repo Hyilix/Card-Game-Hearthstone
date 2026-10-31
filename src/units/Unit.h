@@ -20,8 +20,6 @@ class Unit {
 
     private:
         int max_hp;
-        int max_shield;
-
         int hp;
         int shield;
         int damage;

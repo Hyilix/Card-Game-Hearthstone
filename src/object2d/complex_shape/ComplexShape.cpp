@@ -35,6 +35,16 @@ glm::mat3 ComplexShape::group_matrix() const {
            transform2d::Scale(scale.x, scale.y);
 }
 
+std::vector<Mesh *> ComplexShape::get_meshes() {
+    std::vector <Mesh *> meshes;
+
+    for (Part p : parts) {
+        meshes.push_back(p.mesh);
+    }
+
+    return meshes;
+}
+
 void ComplexShape::move_by(glm::vec2 amount) {
     corner += amount;
 }
@@ -57,4 +67,8 @@ void ComplexShape::rotate_at(float amount) {
 
 void ComplexShape::scale_at(glm::vec2 amount) {
     scale = amount;
+}
+
+glm::vec2 ComplexShape::get_corner() {
+    return corner;
 }

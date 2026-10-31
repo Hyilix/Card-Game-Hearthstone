@@ -9,7 +9,6 @@ Unit::Unit(const CardDef &def) {
     max_hp = hp;
 
     shield = def.stats.shield;
-    max_shield = shield;
 
     damage = def.stats.damage;
 }

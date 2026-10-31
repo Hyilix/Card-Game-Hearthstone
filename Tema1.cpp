@@ -23,15 +23,15 @@ void Tema1::Init() {
     GetCameraInput()->SetActive(false);
 
     // Load all meshes that the game needs
-    auto meshes = render_handler->load_meshes(
+    render_handler->load_meshes(
         resolution, LINE_WIDTH,
         gameplay_handler->get_player1(),
         gameplay_handler->get_player2()
     );
 
-    for (Mesh *m : meshes) {
-        AddMeshToList(m);
-    }
+    // for (Mesh *m : meshes) {
+    //     AddMeshToList(m);
+    // }
 }
 
 void Tema1::FrameStart() {
@@ -50,6 +50,9 @@ void Tema1::Update(float deltaTimeSeconds) {
 
     glm::mat3 matrix = glm::mat3(1);
     render_shape(render_handler->get_background(), matrix, DEFAULT_SHADER);
+
+    matrix = glm::mat3(1);
+    render_shape(render_handler->TestShape, matrix, DEFAULT_SHADER);
 }
 
 void Tema1::FrameEnd() {
