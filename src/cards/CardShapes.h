@@ -9,6 +9,12 @@
 #include "render/color/Color.h"
 
 namespace card_shapes {
+    // Ratio out of the resolution given
+    constexpr float SX_RATIO = 1.0f / 14.0f;
+    constexpr float SY_RATIO = 1.0f / 5.0f;
+
+    constexpr float INNER_BKGD_RATIO = 15.0f / 16.0f;
+
     // Build the card texture based on the id
     ComplexShape *build(glm::ivec2 resolution, CardID id);
 

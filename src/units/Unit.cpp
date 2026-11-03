@@ -40,7 +40,7 @@ void Unit::heal_hp(int amount) {
 }
 
 void Unit::heal_shield(int amount) {
-    shield = glm::clamp(shield + amount, 0, max_shield);
+    shield = glm::clamp(shield + amount, 0, 100);
 }
 
 bool Unit::is_dead() {

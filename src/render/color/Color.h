@@ -41,8 +41,8 @@ namespace color {
     constexpr Color CARD_BACKGROUND = Color(109, 102, 101);
     constexpr Color CARD_LABEL = Color(167, 150, 130);
 
-    constexpr Color CARD_BACK_OUTLINE = Color(192, 192, 192);
-    constexpr Color CARD_BACK_BACKGROUND = Color(69, 37, 76);
+    constexpr Color CARD_BACK_OUTLINE = Color(130, 130, 130);
+    constexpr Color CARD_BACK_BACKGROUND = Color(42, 42, 48);
 
     // Table standard colors
     constexpr Color TALBE_BACKGROUND = Color(153, 100, 52);
