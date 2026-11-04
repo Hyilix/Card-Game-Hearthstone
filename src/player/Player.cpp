@@ -16,8 +16,9 @@ Player::~Player() {
     for (Card *c : deck) {
         delete c;
     }
-    for (Card *c : pile) {
-        delete c;
+    while (!pile.empty()) {
+        delete pile.top();
+        pile.pop();
     }
 }
 
@@ -35,4 +36,23 @@ void Player::add_mana(glm::uint8_t amount) {
     if (mana > mana_max) {
         mana = mana_max;
     }
+}
+
+void Player::assign_pile(std::vector<Card *> pile) {
+    for (Card *c : pile) {
+        this->pile.push(new Card(c));
+    }
+}
+
+std::stack<Card *> Player::get_pile() {
+    return pile;
+}
+
+std::vector<Card *> Player::get_hand() {
+    return deck;
+}
+
+void Player::take_new_card() {
+    deck.push_back(pile.top());
+    pile.pop();
 }

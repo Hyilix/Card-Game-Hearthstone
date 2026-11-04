@@ -10,7 +10,8 @@
 #include "render/color/Color.h"
 #include "collision2d/collision2d.h"
 
-#define TO_3D(vec2) (glm::vec3((vec2).x, (vec2).y, object2d::LEVEL))
+//#define TO_3D(vec2) (glm::vec3((vec2).x, (vec2).y, object2d::LEVEL))
+#define TO_3D(vec2) (glm::vec3((vec2).x, (vec2).y, 0))
 
 namespace object2d {
     static float LEVEL = 0.1f;

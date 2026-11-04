@@ -22,12 +22,12 @@ void Tema1::Init() {
     camera->Update();
     GetCameraInput()->SetActive(false);
 
+    gameplay_handler->assign_pile_to_players(resolution);
+
+    render_handler->get_players(gameplay_handler->get_player1(), gameplay_handler->get_player2());
+
     // Load all meshes that the game needs
-    render_handler->load_meshes(
-        resolution, LINE_WIDTH,
-        gameplay_handler->get_player1(),
-        gameplay_handler->get_player2()
-    );
+    render_handler->load_meshes(resolution, LINE_WIDTH);
 
     // for (Mesh *m : meshes) {
     //     AddMeshToList(m);
@@ -48,11 +48,11 @@ void Tema1::FrameStart() {
 void Tema1::Update(float deltaTimeSeconds) {
     gameplay_handler->update(deltaTimeSeconds);
 
-    glm::mat3 matrix = glm::mat3(1);
-    render_shape(render_handler->get_background(), matrix, DEFAULT_SHADER);
-
-    matrix = glm::mat3(1);
-    render_shape(render_handler->TestShape, matrix, DEFAULT_SHADER);
+    // Render everything there is to render
+    render_handler->build_draw_list(items);
+    for (auto item : items) {
+        render_shape(item.shape, item.matrix, DEFAULT_SHADER);
+    }
 }
 
 void Tema1::FrameEnd() {
@@ -76,7 +76,8 @@ void Tema1::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
 }
 
 void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
-
+    // Testing taking cards
+    gameplay_handler->get_player1()->take_new_card();
 }
 
 void Tema1::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods) {

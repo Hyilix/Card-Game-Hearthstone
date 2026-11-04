@@ -49,5 +49,7 @@ class Tema1 : public gfxc::SimpleScene {
         // Gameplay handler
         GameplayHandler *gameplay_handler = nullptr;
         RenderHandler *render_handler = nullptr;
+
+        std::vector<RenderHandler::RenderItem> items;
     };
 

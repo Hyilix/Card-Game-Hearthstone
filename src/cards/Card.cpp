@@ -1,7 +1,13 @@
 #include "Card.h"
 
-Card::Card(CardID id) {
+Card::Card(CardID id, ComplexShape *texture) {
     def = &cards::get(id);
+    shape = texture;
+}
+
+Card::Card(Card *other) {
+    def = &cards::get(other->get_def()->id);
+    shape = other->get_shape();
 }
 
 Card::~Card() {
@@ -16,3 +22,18 @@ Unit *Card::spawn_unit() {
     return new Unit(*def);
 }
 
+const CardDef *Card::get_def() {
+    return def;
+}
+
+ComplexShape *Card::get_shape() {
+    return shape;
+}
+
+bool Card::is_face_up() {
+    return face_up;
+}
+
+void Card::reveal_face(bool reveal) {
+    face_up = reveal;
+}

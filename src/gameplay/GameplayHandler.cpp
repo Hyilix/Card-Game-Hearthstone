@@ -28,6 +28,29 @@ void GameplayHandler::update(int deltaTimeSeconds) {
 
 }
 
+std::vector<Card *> GameplayHandler::generate_random_pile(glm::ivec2 resolution) {
+    std::vector<Card *> pile;
+
+    // Generate a random deck of cards
+    for (size_t i = 0; i < cards_per_deck; i++) {
+        CardID id = (CardID)(rand() % (int)CardID::NO_CARDS);
+        pile.push_back(new Card((id), card_shapes::build(resolution, id)));
+    }
+
+    return pile;
+}
+
+void GameplayHandler::assign_pile_to_players(glm::ivec2 resolution) {
+    std::vector<Card *> pile = generate_random_pile(resolution);
+
+    player1->assign_pile(pile);
+    player2->assign_pile(pile);
+
+    for (auto c : pile) {
+        delete c;
+    }
+}
+
 Player *GameplayHandler::current_player_turn() {
     return (turn & 1) ? player2 : player1;
 }

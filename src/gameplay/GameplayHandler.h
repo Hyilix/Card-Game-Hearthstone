@@ -1,7 +1,8 @@
 #pragma once
 
 #include "player/Player.h"
-#include "field/Field.h"
+#include "cards/card_def.h"
+#include "cards/CardShapes.h"
 
 class GameplayHandler {
     public:
@@ -14,9 +15,15 @@ class GameplayHandler {
 
         void update(int deltaTimeSeconds);
 
+        std::vector<Card *> generate_random_pile(glm::ivec2 resolution);
+        void assign_pile_to_players(glm::ivec2 resolution);
+
     private:
         Player *player1 = nullptr;
         Player *player2 = nullptr;
+
+        // Gameplay values
+        size_t cards_per_deck = 30;
 
         unsigned int turn;
         bool plr1_first = false;
@@ -24,9 +31,3 @@ class GameplayHandler {
         Player *current_player_turn();
         void advance_turn();
 };
-
-// // random deck of 30
-// std::vector<Card *> deck;
-// for (int i = 0; i < 30; i++) {
-//     deck.push_back(new Card((CardId)(rand() % (int)CardId::Count)));
-// }

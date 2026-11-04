@@ -139,11 +139,9 @@ Mesh *object2d::CreateRectangleRotatedCut(
 ) {
     const float offset = length * tan(angle);
 
-    std::vector<VertexFormat> vertices {
-    };
+    std::vector<VertexFormat> vertices {};
 
-    std::vector<unsigned int> indices {
-    };
+    std::vector<unsigned int> indices {};
 
     int index_counter = 0;
 
