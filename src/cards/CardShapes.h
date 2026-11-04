@@ -13,6 +13,8 @@ namespace card_shapes {
     constexpr float SX_RATIO = 1.0f / 14.0f;
     constexpr float SY_RATIO = 1.0f / 5.0f;
 
+    constexpr float SHAPE_RATIO = 1.0f / 2;
+
     constexpr float INNER_BKGD_RATIO = 15.0f / 16.0f;
 
     // Build the card texture based on the id

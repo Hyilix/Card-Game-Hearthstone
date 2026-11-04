@@ -30,11 +30,18 @@ namespace color {
 
     // Some useful colors
     constexpr Color BLACK = Color(0, 0, 0);
+    constexpr Color GRAY_DARK = Color(96, 96, 96);
+    constexpr Color GRAY_LIGHT = Color(196, 196, 196);
     constexpr Color WHITE = Color(255, 255, 255);
 
-    constexpr Color RED = Color(255, 0, 0);
-    constexpr Color GREEN = Color(0, 255, 0);
-    constexpr Color BLUE = Color(0, 0, 255);
+    constexpr Color RED = Color(200, 0, 0);
+    constexpr Color GREEN = Color(0, 200, 0);
+    constexpr Color LIME = Color(153, 255, 51);
+    constexpr Color BLUE = Color(0, 0, 200);
+    constexpr Color ORANGE = Color(204, 102, 0);
+    constexpr Color PURPLE = Color(102, 0, 204);
+    constexpr Color PINK = Color(255, 51, 255);
+    constexpr Color YELLOW = Color(255, 255, 0);
 
     // Card standard colorrs
     constexpr Color CARD_OUTLINE = Color(40, 37, 38);

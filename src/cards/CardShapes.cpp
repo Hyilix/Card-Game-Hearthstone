@@ -1,6 +1,6 @@
 #include "CardShapes.h"
 #include "object2d/object2d.h"
-#include "render/color/Color.h"
+#include "utils/math_utils.h"
 
 // TODO: Add different shapes based on all id's
 // TODO: Make a paper field to write on it what it is
@@ -14,12 +14,164 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
     const float innerCardSX = CardSX * card_shapes::INNER_BKGD_RATIO;
     const float innerCardSY = CardSY * card_shapes::INNER_BKGD_RATIO;
 
-    // TODO: Background depends on the id
+    float ShapeSize = CardSX * card_shapes::SHAPE_RATIO;
+
+    color::Color fill = color::CARD_OUTLINE;
+    Mesh *card_shape = nullptr;
+
+    switch (id) {
+        // Vanilla
+        case CardID::Peasant:
+            fill = color::LIME;
+
+            card_shape = object2d::CreateSquare(
+                "Rectangle_Vanilla",
+                glm::vec2(CardSX / 2 - ShapeSize * 3 / 8, CardSY * 3 / 4 - ShapeSize * 3 / 8),
+                ShapeSize * 3 / 4,
+                color::GRAY_LIGHT,
+                true
+            );
+
+            break;
+        case CardID::Levy:
+            fill = color::GREEN;
+
+            card_shape = object2d::CreateSquare(
+                "Rectangle_Vanilla",
+                glm::vec2(CardSX / 2 - ShapeSize * 3 / 8, CardSY * 3 / 4 - ShapeSize * 3 / 8),
+                ShapeSize * 3 / 4,
+                color::GRAY_LIGHT,
+                true
+            );
+
+            break;
+
+        // Tank
+        case CardID::Giant:
+            fill = color::GREEN;
+
+            card_shape = object2d::CreateHexagon(
+                "Hexagon_Tank",
+                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                ShapeSize * cos(RADIANS(60.0f)),
+                color::GRAY_LIGHT,
+                true
+            );
+
+            break;
+        case CardID::Golem:
+            fill = color::GRAY_DARK;
+
+            card_shape = object2d::CreateHexagon(
+                "Hexagon_Tank",
+                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                ShapeSize * cos(RADIANS(60.0f)),
+                color::GRAY_LIGHT,
+                true
+            );
+
+            break;
+
+        // Charge
+        case CardID::Knight:
+            fill = color::PURPLE;
+
+            card_shape = object2d::CreateHexagon(
+                "Hexagon_Tank",
+                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                ShapeSize * cos(RADIANS(60.0f)),
+                color::GRAY_LIGHT,
+                true
+            );
+
+            break;
+        case CardID::Bandit:
+            fill = color::BLUE;
+
+            card_shape = object2d::CreateHexagon(
+                "Hexagon_Tank",
+                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                ShapeSize * cos(RADIANS(60.0f)),
+                color::GRAY_LIGHT,
+                true
+            );
+
+            break;
+
+        // Lifesteal
+        case CardID::Vampire:
+            fill = color::RED;
+
+            card_shape = object2d::CreateHexagon(
+                "Hexagon_Tank",
+                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                ShapeSize * cos(RADIANS(60.0f)),
+                color::GRAY_LIGHT,
+                true
+            );
+
+            break;
+        case CardID::Stalker:
+            fill = color::PINK;
+
+            card_shape = object2d::CreateHexagon(
+                "Hexagon_Tank",
+                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                ShapeSize * cos(RADIANS(60.0f)),
+                color::GRAY_LIGHT,
+                true
+            );
+
+            break;
+
+        // Silence
+        case CardID::Archer:
+            fill = color::ORANGE;
+
+            card_shape = object2d::CreateCircle(
+                "Hexagon_Tank",
+                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                ShapeSize * cos(RADIANS(60.0f)),
+                32,
+                color::GRAY_LIGHT,
+                true
+            );
+
+            break;
+        case CardID::Ballista:
+            fill = color::YELLOW;
+
+            card_shape = object2d::CreateCircle(
+                "Hexagon_Tank",
+                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                ShapeSize * cos(RADIANS(60.0f)),
+                32,
+                color::GRAY_LIGHT,
+                true
+            );
+
+            break;
+
+        default:
+            fill = color::CARD_OUTLINE;
+            card_shape = object2d::CreateTriangle(
+                "Trig_default",
+                {
+                glm::vec2(CardSX / 2, CardSY * 3 / 4 + ShapeSize / 2),
+                glm::vec2(CardSX / 2 - ShapeSize / 2, CardSY * 3 / 4),
+                glm::vec2(CardSX / 2 + ShapeSize / 2, CardSY * 3 / 4),
+                },
+                { color::RED, color::GREEN, color::BLUE },
+                true
+            );
+    }
+    shape->add_mesh(card_shape);
+
     Mesh *background = object2d::CreateRectangle(
             "card_background",
             glm::vec2((CardSX - innerCardSX) / 2, (CardSY - innerCardSY) / 2),
             innerCardSX, innerCardSY,
-            color::CARD_BACKGROUND,
+            fill,
             true
         );
     shape->add_mesh(background);

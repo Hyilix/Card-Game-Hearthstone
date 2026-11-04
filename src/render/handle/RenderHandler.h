@@ -17,7 +17,7 @@
 
 #include "transform2D.h"
 
-#define GAP 10
+#define GAP 20
 
 class RenderHandler {
     public:

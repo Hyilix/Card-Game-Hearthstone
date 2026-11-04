@@ -5,7 +5,25 @@
 #include "stats.h"
 
 enum class CardID {
-    Test,
+    // Vanilla
+    Peasant,
+    Levy,
+
+    // Tank
+    Giant,
+    Golem,
+
+    // Charge
+    Knight,
+    Bandit,
+
+    // Lifesteal
+    Vampire,
+    Stalker,
+
+    // Silence
+    Archer,
+    Ballista,
 
     NO_CARDS    // Used for counting and assigning back texture card
 };
