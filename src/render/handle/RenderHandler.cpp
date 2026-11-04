@@ -1,5 +1,7 @@
 #include "RenderHandler.h"
 #include "cards/CardShapes.h"
+#include "object2d/complex_shape/ComplexShape.h"
+#include "object2d/object2d.h"
 #include "transform2D.h"
 #include <ostream>
 #include <system_error>
@@ -7,11 +9,19 @@
 RenderHandler::RenderHandler() {
     surface = new Surface();
     background = new ComplexShape();
+
+    Heart = new ComplexShape();
+    Attack = new ComplexShape();
+    Mana = new ComplexShape();
 }
 
 RenderHandler::~RenderHandler() {
     delete surface;
     delete background;
+
+    delete Heart;
+    delete Attack;
+    delete Mana;
 }
 
 // TODO: Add surface an UI support
@@ -53,12 +63,48 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
             false);
     background->add_mesh(outline2);
 
-    // Mesh *test = object2d::CreateSword(
-    //         "test", glm::vec2(-100, -100),
-    //         200.0f, 45.0f,
-    //         color::RED,
-    //         true);
-    // background->add_mesh(test);
+    // Initialize icons
+    Mesh *attack_outline = object2d::CreateSword(
+            "Attack_icon_outline", glm::vec2(75.0f / 3, -75.0f / 8),
+            75.0f, 45.0f,
+            color::BLACK,
+            false);
+    Attack->add_mesh(attack_outline);
+
+    Mesh *attack_background = object2d::CreateSword(
+            "Attack_icon_background", glm::vec2(75.0f / 3, -75.0f / 8),
+            75.0f, 45.0f,
+            color::YELLOW,
+            true);
+    Attack->add_mesh(attack_background);
+
+    Mesh *heart_background = object2d::CreateHeart(
+            "Heart_icon_background", glm::vec2(-60.0f / 3, 0),
+            60.0f, 30,
+            color::RED,
+            true);
+    Heart->add_mesh(heart_background);
+
+    Mesh *heart_outline = object2d::CreateHeart(
+            "Heart_icon_outline", glm::vec2(-60.0f / 3, 0),
+            60.0f, 30,
+            color::BLACK,
+            false);
+    Heart->add_mesh(heart_outline);
+
+    Mesh *mana_outline = object2d::CreateHexagon(
+            "Mana_icon_outline", glm::vec2(30.0f / 3, 0),
+            30.0f,
+            color::BLACK,
+            false);
+    Mana->add_mesh(mana_outline);
+
+    Mesh *mana_background = object2d::CreateHexagon(
+            "Mana_icon_outline", glm::vec2(30.0f / 3, 0),
+            30.0f,
+            color::BLUE,
+            true);
+    Mana->add_mesh(mana_background);
 
     background->move_by(glm::vec2((float)resolution.x / 2 - fieldSX / 2, (float)resolution.y / 2 - (fieldSY + 4 * line_width)));
 
@@ -102,14 +148,21 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
     size_t i = 0;
     auto hand1 = player1->get_hand();
     auto size1 = hand1.size();
+
+    float CardSX = (float)resolution.x * card_shapes::SX_RATIO;
+    float CardSY = (float)resolution.y * card_shapes::SY_RATIO;
+
     for (Card *c : hand1) {
-        float total = size1 * (float)resolution.x * card_shapes::SX_RATIO + (size1 - 1) * GAP;
-        float x = ((float)resolution.x - total) / 2 + i * ((float)resolution.x * card_shapes::SX_RATIO + GAP);
-        float y = ((float)resolution.y / 2 - (fieldSY + 4 * line_width)) / 2 - (float)resolution.y * card_shapes::SY_RATIO / 2;
+        float total = size1 * CardSX + (size1 - 1) * GAP;
+        float x = ((float)resolution.x - total) / 2 + i * (CardSX + GAP);
+        float y = ((float)resolution.y / 2 - (fieldSY + 4 * line_width)) / 2 - CardSY / 2;
 
         c->get_shape()->move_at(glm::vec2(x, y));
 
         items.push_back({ c->get_shape(), 10 });
+        items.push_back({ Heart, 9, transform2d::Translate(x + CardSX, y) });
+        items.push_back({ Attack, 9, transform2d::Translate(x, y) });
+        items.push_back({ Mana, 9, transform2d::Translate(x, y + CardSY) });
 
         i++;
     }

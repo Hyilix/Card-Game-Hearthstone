@@ -26,7 +26,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateSquare(
                 "Rectangle_Vanilla",
-                glm::vec2(CardSX / 2 - ShapeSize * 7 / 16, CardSY * 7 / 8 - ShapeSize * 7 / 8),
+                glm::vec2(CardSX / 2 - ShapeSize * 7 / 16, CardSY * 3 / 4 - ShapeSize * 7 / 16),
                 ShapeSize * 7 / 8,
                 color::GRAY_LIGHT,
                 true
@@ -38,7 +38,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateSquare(
                 "Rectangle_Vanilla",
-                glm::vec2(CardSX / 2 - ShapeSize * 7 / 16, CardSY * 7 / 8 - ShapeSize * 7 / 8),
+                glm::vec2(CardSX / 2 - ShapeSize * 7 / 16, CardSY * 3 / 4 - ShapeSize * 7 / 16),
                 ShapeSize * 7 / 8,
                 color::GRAY_LIGHT,
                 true

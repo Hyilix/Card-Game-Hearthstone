@@ -485,6 +485,10 @@ Mesh *object2d::CreateSword(
 
     Mesh *shape = new Mesh(name);
 
+    if (!fill) {
+        indices = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+    }
+
     shape->SetDrawMode(fill ? GL_TRIANGLES : GL_LINE_LOOP);
     shape->InitFromData(vertices, indices);
 

@@ -47,6 +47,11 @@ class RenderHandler {
         ComplexShape *background = nullptr;
         ComplexShape *BackShape = nullptr;
 
+        // Card stats
+        ComplexShape *Heart = nullptr;
+        ComplexShape *Attack = nullptr;
+        ComplexShape *Mana = nullptr;
+
         Player *player1 = nullptr;
         Player *player2 = nullptr;
 
