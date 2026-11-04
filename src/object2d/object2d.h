@@ -104,4 +104,25 @@ namespace object2d {
                         float length,
                         const std::array<color::Color, 6> &color,
                         bool fill = true);
+
+    Mesh *CreateHeart(const std::string name,
+                        glm::vec2 center,
+                        float length,
+                        int segments,
+                        const color::Color &color,
+                        bool fill = true);
+
+    Mesh *CreateFlower(const std::string name,
+                        glm::vec2 center,
+                        float lenght,
+                        int segments,
+                        const color::Color &color,
+                        bool fill = true);
+
+    Mesh *CreateSword(const std::string name,
+                    glm::vec2 center,
+                    float length,
+                    float angle,
+                    const color::Color &color,
+                    bool fill = true);
 }

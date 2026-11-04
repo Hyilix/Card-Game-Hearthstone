@@ -41,12 +41,13 @@ std::vector<Card *> GameplayHandler::generate_random_pile(glm::ivec2 resolution)
 }
 
 void GameplayHandler::assign_pile_to_players(glm::ivec2 resolution) {
-    std::vector<Card *> pile = generate_random_pile(resolution);
+    std::vector<Card *> pile1 = generate_random_pile(resolution);
+    std::vector<Card *> pile2 = generate_random_pile(resolution);
 
-    player1->assign_pile(pile);
-    player2->assign_pile(pile);
+    player1->assign_pile(pile1);
+    player2->assign_pile(pile2);
 
-    for (auto c : pile) {
+    for (auto c : pile1) {
         delete c;
     }
 }

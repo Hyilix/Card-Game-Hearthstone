@@ -26,8 +26,8 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateSquare(
                 "Rectangle_Vanilla",
-                glm::vec2(CardSX / 2 - ShapeSize * 3 / 8, CardSY * 3 / 4 - ShapeSize * 3 / 8),
-                ShapeSize * 3 / 4,
+                glm::vec2(CardSX / 2 - ShapeSize * 7 / 16, CardSY * 7 / 8 - ShapeSize * 7 / 8),
+                ShapeSize * 7 / 8,
                 color::GRAY_LIGHT,
                 true
             );
@@ -38,8 +38,8 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateSquare(
                 "Rectangle_Vanilla",
-                glm::vec2(CardSX / 2 - ShapeSize * 3 / 8, CardSY * 3 / 4 - ShapeSize * 3 / 8),
-                ShapeSize * 3 / 4,
+                glm::vec2(CardSX / 2 - ShapeSize * 7 / 16, CardSY * 7 / 8 - ShapeSize * 7 / 8),
+                ShapeSize * 7 / 8,
                 color::GRAY_LIGHT,
                 true
             );
@@ -76,10 +76,11 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
         case CardID::Knight:
             fill = color::PURPLE;
 
-            card_shape = object2d::CreateHexagon(
-                "Hexagon_Tank",
+            card_shape = object2d::CreateCircle(
+                "Rombus_Charge",
                 glm::vec2(CardSX / 2, CardSY * 3 / 4),
                 ShapeSize * cos(RADIANS(60.0f)),
+                4,
                 color::GRAY_LIGHT,
                 true
             );
@@ -88,10 +89,11 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
         case CardID::Bandit:
             fill = color::BLUE;
 
-            card_shape = object2d::CreateHexagon(
-                "Hexagon_Tank",
+            card_shape = object2d::CreateCircle(
+                "Rombus_Charge",
                 glm::vec2(CardSX / 2, CardSY * 3 / 4),
                 ShapeSize * cos(RADIANS(60.0f)),
+                4,
                 color::GRAY_LIGHT,
                 true
             );
@@ -102,10 +104,11 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
         case CardID::Vampire:
             fill = color::RED;
 
-            card_shape = object2d::CreateHexagon(
-                "Hexagon_Tank",
+            card_shape = object2d::CreateHeart(
+                "Heart_Lifesteal",
                 glm::vec2(CardSX / 2, CardSY * 3 / 4),
-                ShapeSize * cos(RADIANS(60.0f)),
+                ShapeSize,
+                30,
                 color::GRAY_LIGHT,
                 true
             );
@@ -114,10 +117,11 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
         case CardID::Stalker:
             fill = color::PINK;
 
-            card_shape = object2d::CreateHexagon(
-                "Hexagon_Tank",
+            card_shape = object2d::CreateHeart(
+                "Heart_Lifesteal",
                 glm::vec2(CardSX / 2, CardSY * 3 / 4),
-                ShapeSize * cos(RADIANS(60.0f)),
+                ShapeSize,
+                30,
                 color::GRAY_LIGHT,
                 true
             );
@@ -129,7 +133,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
             fill = color::ORANGE;
 
             card_shape = object2d::CreateCircle(
-                "Hexagon_Tank",
+                "Circle_Silence",
                 glm::vec2(CardSX / 2, CardSY * 3 / 4),
                 ShapeSize * cos(RADIANS(60.0f)),
                 32,
@@ -142,7 +146,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
             fill = color::YELLOW;
 
             card_shape = object2d::CreateCircle(
-                "Hexagon_Tank",
+                "Circle_Silence",
                 glm::vec2(CardSX / 2, CardSY * 3 / 4),
                 ShapeSize * cos(RADIANS(60.0f)),
                 32,

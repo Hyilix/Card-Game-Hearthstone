@@ -1,6 +1,7 @@
 #include "object2d.h"
 #include "core/gpu/vertex_format.h"
 #include "glm/ext/vector_float3.hpp"
+#include "glm/glm.hpp"
 #include "object2d/collision2d/collision2d.h"
 #include "utils/gl_utils.h"
 
@@ -315,3 +316,178 @@ Mesh *object2d::CreateHexagon(
 ) {
     return object2d::CreateCircle(name, corner, length, 6, std::vector<color::Color>(color.begin(), color.end()), fill);
 }
+
+Mesh *object2d::CreateHeart(
+    const std::string name,
+    glm::vec2 center,
+    float length,
+    int segments,
+    const color::Color &color,
+    bool fill
+) {
+    std::vector<VertexFormat> vertices {
+        VertexFormat(TO_3D(center), color.to_vec3()),
+    };
+
+    std::vector<unsigned int> indices {};
+
+    if (fill) {
+        indices.push_back(0);
+    }
+
+    const float a = length / 2.6f;
+    const float s = 0.65f;
+
+    for (int i = 0; i < segments; i++) {
+        float angle = 2.0f * object2d::PI_VAL * i / segments;
+        float sn = sin(angle);
+        float r = a * (1.0f - sn);
+        float w = (angle > object2d::PI_VAL) ? 1.0f - s * sn * sn : 1.0f;   // Squeeze down the x a bit
+
+        glm::vec2 pos(r * cos(angle) * w, r * sn + a);
+        vertices.push_back(VertexFormat(TO_3D(center) + TO_3D(pos), color.to_vec3()));
+    }
+    object2d::LEVEL += 0.1f;
+
+    for (int i = 1; i <= segments; i++) {
+        indices.push_back(i);
+    }
+
+    indices.push_back(1);
+
+    Mesh *shape = new Mesh(name);
+
+    shape->SetDrawMode(fill ? GL_TRIANGLE_FAN : GL_LINE_LOOP);
+    shape->InitFromData(vertices, indices);
+
+    return shape;
+}
+
+Mesh *object2d::CreateFlower(
+    const std::string name,
+    glm::vec2 center,
+    float length,
+    int segments,
+    const color::Color &color,
+    bool fill
+) {
+    std::vector<VertexFormat> vertices {
+        VertexFormat(TO_3D(center), color.to_vec3()),
+    };
+
+    std::vector<unsigned int> indices {};
+
+    if (fill) {
+        indices.push_back(0);
+    }
+
+    const float a = 0.9f, b = 1.7f, n = 0.8f, c = 1.6f, m = 7.5f;
+
+    const float theta_max = 12.0f * object2d::PI_VAL;
+    const float r_bound = a + b / (c - 1.0f);
+    const float k = length / r_bound;
+
+    for (int i = 0; i <= segments; i++) {
+        float theta = theta_max * i / segments;
+        float r = k * (a + b * sin(n * theta) / (c + cos(m * theta)));
+
+        glm::vec2 pos(r * cos(theta), r * sin(theta));
+        vertices.push_back(VertexFormat(TO_3D(center) + TO_3D(pos), color.to_vec3()));
+    }
+    object2d::LEVEL += 0.1f;
+
+    for (int i = 1; i <= segments; i++) {
+        indices.push_back(i);
+    }
+
+    indices.push_back(1);
+
+    Mesh *shape = new Mesh(name);
+
+    shape->SetDrawMode(fill ? GL_TRIANGLE_FAN : GL_LINE_LOOP);
+    shape->InitFromData(vertices, indices);
+
+    return shape;
+}
+
+Mesh *object2d::CreateSword(
+    const std::string name,
+    glm::vec2 center,
+    float length,
+    float angle,
+    const color::Color &color,
+    bool fill
+) {
+    const float halfWidth = length * 0.055f;
+    const float bladeLength = length * 0.78f;
+    const float handleLength = length * 0.17f;
+    const float guardWidth = length * 0.19f;
+    const float handleWidth = length * 0.025f;
+
+    auto rotate = [&](glm::vec2 p) {
+        return glm::vec2(
+            p.x * cos(RADIANS(angle)) - p.y * sin(RADIANS(angle)),
+            p.x * sin(RADIANS(angle)) + p.y * cos(RADIANS(angle))
+        );
+    };
+
+    std::vector<VertexFormat> vertices {
+        // Blade tip
+        VertexFormat(TO_3D(center + rotate(glm::vec2(0.0f, bladeLength))), color.to_vec3()),
+
+        // Right blade edge
+        VertexFormat(TO_3D(center + rotate(glm::vec2(halfWidth, bladeLength * 0.88f))), color.to_vec3()),
+        VertexFormat(TO_3D(center + rotate(glm::vec2(halfWidth, bladeLength * 0.12f))), color.to_vec3()),
+
+        // Right crossguard
+        VertexFormat(TO_3D(center + rotate(glm::vec2(guardWidth, 0.0f))), color.to_vec3()),
+        VertexFormat(TO_3D(center + rotate(glm::vec2(guardWidth, -length * 0.035f))), color.to_vec3()),
+
+        // Handle
+        VertexFormat(TO_3D(center + rotate(glm::vec2(handleWidth, -length * 0.035f))), color.to_vec3()),
+        VertexFormat(TO_3D(center + rotate(glm::vec2(handleWidth, -handleLength))), color.to_vec3()),
+
+        // Pommel
+        VertexFormat(TO_3D(center + rotate(glm::vec2(handleWidth * 1.8f, -handleLength))), color.to_vec3()),
+        VertexFormat(TO_3D(center + rotate(glm::vec2(0.0f, -handleLength - length * 0.035f))), color.to_vec3()),
+        VertexFormat(TO_3D(center + rotate(glm::vec2(-handleWidth * 1.8f, -handleLength))), color.to_vec3()),
+
+        // Left handle
+        VertexFormat(TO_3D(center + rotate(glm::vec2(-handleWidth, -handleLength))), color.to_vec3()),
+        VertexFormat(TO_3D(center + rotate(glm::vec2(-handleWidth, -length * 0.035f))), color.to_vec3()),
+
+        // Left crossguard
+        VertexFormat(TO_3D(center + rotate(glm::vec2(-guardWidth, -length * 0.035f))), color.to_vec3()),
+        VertexFormat(TO_3D(center + rotate(glm::vec2(-guardWidth, 0.0f))), color.to_vec3()),
+
+        // Left blade edge
+        VertexFormat(TO_3D(center + rotate(glm::vec2(-halfWidth, bladeLength * 0.12f))), color.to_vec3()),
+        VertexFormat(TO_3D(center + rotate(glm::vec2(-halfWidth, bladeLength * 0.88f))), color.to_vec3())
+    };
+    object2d::LEVEL += 0.1f;
+
+    std::vector<unsigned int> indices {
+        0, 1, 2,
+        0, 2, 15,
+        2, 14, 15,
+        2, 3, 4,
+        2, 4, 5,
+        14, 13, 12,
+        14, 12, 11,
+        14, 11, 5,
+        14, 5, 2,
+        11, 5, 6,
+        11, 10, 6,
+        6, 7, 8,
+        9, 10, 8,
+        10, 6, 8
+    };
+
+    Mesh *shape = new Mesh(name);
+
+    shape->SetDrawMode(fill ? GL_TRIANGLES : GL_LINE_LOOP);
+    shape->InitFromData(vertices, indices);
+
+    return shape;
+}
+

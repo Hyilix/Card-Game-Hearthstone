@@ -78,6 +78,7 @@ void Tema1::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
 void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
     // Testing taking cards
     gameplay_handler->get_player1()->take_new_card();
+    gameplay_handler->get_player2()->take_new_card();
 }
 
 void Tema1::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods) {

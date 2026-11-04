@@ -53,6 +53,13 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
             false);
     background->add_mesh(outline2);
 
+    // Mesh *test = object2d::CreateSword(
+    //         "test", glm::vec2(-100, -100),
+    //         200.0f, 45.0f,
+    //         color::RED,
+    //         true);
+    // background->add_mesh(test);
+
     background->move_by(glm::vec2((float)resolution.x / 2 - fieldSX / 2, (float)resolution.y / 2 - (fieldSY + 4 * line_width)));
 
     // Build Card Back Texture
@@ -98,8 +105,9 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
     for (Card *c : hand1) {
         float total = size1 * (float)resolution.x * card_shapes::SX_RATIO + (size1 - 1) * GAP;
         float x = ((float)resolution.x - total) / 2 + i * ((float)resolution.x * card_shapes::SX_RATIO + GAP);
+        float y = ((float)resolution.y / 2 - (fieldSY + 4 * line_width)) / 2 - (float)resolution.y * card_shapes::SY_RATIO / 2;
 
-        c->get_shape()->move_at(glm::vec2(x, 0));
+        c->get_shape()->move_at(glm::vec2(x, y));
 
         items.push_back({ c->get_shape(), 10 });
 
@@ -120,6 +128,22 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
                 )
             });
         }
+    }
+
+    // Draw player hand
+    i = 0;
+    auto hand2 = player2->get_hand();
+    auto size2 = hand2.size();
+    for (Card *c : hand2) {
+        float total = size2 * (float)resolution.x * card_shapes::SX_RATIO + (size2 - 1) * GAP;
+        float x = ((float)resolution.x - total) / 2 + i * ((float)resolution.x * card_shapes::SX_RATIO + GAP);
+        float y = ((float)resolution.y / 2 + fieldSY) + ((float)resolution.y / 2 - fieldSY) / 2 - (float)resolution.y * card_shapes::SY_RATIO / 2;
+
+        // c->get_shape()->move_at(glm::vec2(x, y));
+
+        items.push_back({ BackShape, 10, transform2d::Translate(x, y) });
+
+        i++;
     }
 
     // Sort the items based on their layer
