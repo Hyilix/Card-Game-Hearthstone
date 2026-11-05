@@ -64,44 +64,47 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
     background->add_mesh(outline2);
 
     // Initialize icons
+    // Sword
     Mesh *attack_outline = object2d::CreateSword(
-            "Attack_icon_outline", glm::vec2(75.0f / 3, -75.0f / 8),
-            75.0f, 45.0f,
+            "Attack_icon_outline", glm::vec2(sword_size / 3, 0),
+            sword_size, 45.0f,
             color::BLACK,
             false);
     Attack->add_mesh(attack_outline);
 
     Mesh *attack_background = object2d::CreateSword(
-            "Attack_icon_background", glm::vec2(75.0f / 3, -75.0f / 8),
-            75.0f, 45.0f,
+            "Attack_icon_background", glm::vec2(sword_size / 3, 0),
+            sword_size, 45.0f,
             color::YELLOW,
             true);
     Attack->add_mesh(attack_background);
 
-    Mesh *heart_background = object2d::CreateHeart(
-            "Heart_icon_background", glm::vec2(-60.0f / 3, 0),
-            60.0f, 30,
-            color::RED,
-            true);
-    Heart->add_mesh(heart_background);
-
+    // Hearts
     Mesh *heart_outline = object2d::CreateHeart(
-            "Heart_icon_outline", glm::vec2(-60.0f / 3, 0),
-            60.0f, 30,
+            "Heart_icon_outline", glm::vec2(-heart_size / 3, 0),
+            heart_size, 30,
             color::BLACK,
             false);
     Heart->add_mesh(heart_outline);
 
+    Mesh *heart_background = object2d::CreateHeart(
+            "Heart_icon_background", glm::vec2(-heart_size / 3, 0),
+            heart_size, 30,
+            color::RED,
+            true);
+    Heart->add_mesh(heart_background);
+
+    // Mana
     Mesh *mana_outline = object2d::CreateHexagon(
-            "Mana_icon_outline", glm::vec2(30.0f / 3, 0),
-            30.0f,
+            "Mana_icon_outline", glm::vec2(mana_size / 3, 0),
+            mana_size,
             color::BLACK,
             false);
     Mana->add_mesh(mana_outline);
 
     Mesh *mana_background = object2d::CreateHexagon(
-            "Mana_icon_outline", glm::vec2(30.0f / 3, 0),
-            30.0f,
+            "Mana_icon_background", glm::vec2(mana_size / 3, 0),
+            mana_size,
             color::BLUE,
             true);
     Mana->add_mesh(mana_background);
@@ -159,10 +162,34 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
 
         c->get_shape()->move_at(glm::vec2(x, y));
 
-        items.push_back({ c->get_shape(), 10 });
-        items.push_back({ Heart, 9, transform2d::Translate(x + CardSX, y) });
-        items.push_back({ Attack, 9, transform2d::Translate(x, y) });
-        items.push_back({ Mana, 9, transform2d::Translate(x, y + CardSY) });
+        items.push_back({ c->get_shape(), 50 });
+
+        // Draw mana cost
+        int mana = c->get_def()->mana_cost;
+        int overlap_mana = 4;
+        for (int i = 0; i < mana; i++) {
+            int x_add = i % overlap_mana * 2 * mana_size;
+            int y_add = (i / overlap_mana) * 2 * mana_size;
+            items.push_back({ Mana, 9 + i, transform2d::Translate(x + x_add, y + CardSY - y_add) });
+        }
+
+        // Draw health points
+        int hp = c->get_def()->stats.hp;
+        int overlap_hp = 5;
+        for (int i = 0; i < hp; i++) {
+            int y_add = i % overlap_hp * heart_size;
+            int x_add = (i / overlap_hp) * heart_size;
+            items.push_back({ Heart, 9 + i, transform2d::Translate(x + CardSX - x_add, y + y_add) });
+        }
+
+        // Draw attack points
+        int attack = c->get_def()->stats.damage;
+        int overlap_attack = 7;
+        for (int i = 0; i < attack; i++) {
+            int y_add = i % overlap_attack * sword_size / 2;
+            int x_add = (i / overlap_attack) * sword_size / 1.5;
+            items.push_back({ Attack, 9, transform2d::Translate(x + x_add, y + y_add) });
+        }
 
         i++;
     }

@@ -19,6 +19,8 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
     color::Color fill = color::CARD_OUTLINE;
     Mesh *card_shape = nullptr;
 
+    float y_ratio = 1.0f / 2;
+
     switch (id) {
         // Vanilla
         case CardID::Peasant:
@@ -26,7 +28,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateSquare(
                 "Rectangle_Vanilla",
-                glm::vec2(CardSX / 2 - ShapeSize * 7 / 16, CardSY * 3 / 4 - ShapeSize * 7 / 16),
+                glm::vec2(CardSX / 2 - ShapeSize * 7 / 16, CardSY * y_ratio - ShapeSize * 7 / 16),
                 ShapeSize * 7 / 8,
                 color::GRAY_LIGHT,
                 true
@@ -38,7 +40,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateSquare(
                 "Rectangle_Vanilla",
-                glm::vec2(CardSX / 2 - ShapeSize * 7 / 16, CardSY * 3 / 4 - ShapeSize * 7 / 16),
+                glm::vec2(CardSX / 2 - ShapeSize * 7 / 16, CardSY * y_ratio - ShapeSize * 7 / 16),
                 ShapeSize * 7 / 8,
                 color::GRAY_LIGHT,
                 true
@@ -52,7 +54,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateHexagon(
                 "Hexagon_Tank",
-                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                glm::vec2(CardSX / 2, CardSY * y_ratio),
                 ShapeSize * cos(RADIANS(60.0f)),
                 color::GRAY_LIGHT,
                 true
@@ -64,7 +66,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateHexagon(
                 "Hexagon_Tank",
-                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                glm::vec2(CardSX / 2, CardSY * y_ratio),
                 ShapeSize * cos(RADIANS(60.0f)),
                 color::GRAY_LIGHT,
                 true
@@ -78,7 +80,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateCircle(
                 "Rombus_Charge",
-                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                glm::vec2(CardSX / 2, CardSY * y_ratio),
                 ShapeSize * cos(RADIANS(60.0f)),
                 4,
                 color::GRAY_LIGHT,
@@ -91,7 +93,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateCircle(
                 "Rombus_Charge",
-                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                glm::vec2(CardSX / 2, CardSY * y_ratio),
                 ShapeSize * cos(RADIANS(60.0f)),
                 4,
                 color::GRAY_LIGHT,
@@ -106,7 +108,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateHeart(
                 "Heart_Lifesteal",
-                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                glm::vec2(CardSX / 2, CardSY * y_ratio),
                 ShapeSize,
                 30,
                 color::GRAY_LIGHT,
@@ -119,7 +121,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateHeart(
                 "Heart_Lifesteal",
-                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                glm::vec2(CardSX / 2, CardSY * y_ratio),
                 ShapeSize,
                 30,
                 color::GRAY_LIGHT,
@@ -134,7 +136,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateCircle(
                 "Circle_Silence",
-                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                glm::vec2(CardSX / 2, CardSY * y_ratio),
                 ShapeSize * cos(RADIANS(60.0f)),
                 32,
                 color::GRAY_LIGHT,
@@ -147,7 +149,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
             card_shape = object2d::CreateCircle(
                 "Circle_Silence",
-                glm::vec2(CardSX / 2, CardSY * 3 / 4),
+                glm::vec2(CardSX / 2, CardSY * y_ratio),
                 ShapeSize * cos(RADIANS(60.0f)),
                 32,
                 color::GRAY_LIGHT,
@@ -161,9 +163,9 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
             card_shape = object2d::CreateTriangle(
                 "Trig_default",
                 {
-                glm::vec2(CardSX / 2, CardSY * 3 / 4 + ShapeSize / 2),
-                glm::vec2(CardSX / 2 - ShapeSize / 2, CardSY * 3 / 4),
-                glm::vec2(CardSX / 2 + ShapeSize / 2, CardSY * 3 / 4),
+                glm::vec2(CardSX / 2, CardSY * y_ratio + ShapeSize / 2),
+                glm::vec2(CardSX / 2 - ShapeSize / 2, CardSY * y_ratio),
+                glm::vec2(CardSX / 2 + ShapeSize / 2, CardSY * y_ratio),
                 },
                 { color::RED, color::GREEN, color::BLUE },
                 true

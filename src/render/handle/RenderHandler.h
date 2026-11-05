@@ -42,6 +42,10 @@ class RenderHandler {
         void build_draw_list(std::vector<RenderItem> &items);
 
     private:
+        float sword_size = 50.0f;
+        float heart_size = 40.0f;
+        float mana_size = 20.0f;
+
         Surface *surface = nullptr;
 
         ComplexShape *background = nullptr;
