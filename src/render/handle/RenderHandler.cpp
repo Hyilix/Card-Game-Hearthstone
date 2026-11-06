@@ -1,10 +1,5 @@
 #include "RenderHandler.h"
-#include "cards/CardShapes.h"
-#include "object2d/complex_shape/ComplexShape.h"
-#include "object2d/object2d.h"
 #include "transform2D.h"
-#include <ostream>
-#include <system_error>
 
 RenderHandler::RenderHandler() {
     surface = new Surface();
@@ -13,6 +8,9 @@ RenderHandler::RenderHandler() {
     Heart = new ComplexShape();
     Attack = new ComplexShape();
     Mana = new ComplexShape();
+
+    Heart_shape = new ComplexShape();
+    Attack_shape = new ComplexShape();
 }
 
 RenderHandler::~RenderHandler() {
@@ -22,6 +20,9 @@ RenderHandler::~RenderHandler() {
     delete Heart;
     delete Attack;
     delete Mana;
+
+    delete Heart_shape;
+    delete Attack_shape;
 }
 
 // TODO: Add surface an UI support
@@ -65,6 +66,13 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
 
     // Initialize icons
     // Sword
+    Mesh *attack_shape = object2d::CreateSword(
+            "Attack_icon_shape", glm::vec2(sword_size / 3, 0),
+            sword_size, 45.0f,
+            color::BLACK,
+            true);
+    Attack_shape->add_mesh(attack_shape);
+
     Mesh *attack_outline = object2d::CreateSword(
             "Attack_icon_outline", glm::vec2(sword_size / 3, 0),
             sword_size, 45.0f,
@@ -80,6 +88,13 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
     Attack->add_mesh(attack_background);
 
     // Hearts
+    Mesh *heart_shape = object2d::CreateHeart(
+            "Heart_icon_outline", glm::vec2(-heart_size / 3, 0),
+            heart_size, 30,
+            color::BLACK,
+            true);
+    Heart_shape->add_mesh(heart_shape);
+
     Mesh *heart_outline = object2d::CreateHeart(
             "Heart_icon_outline", glm::vec2(-heart_size / 3, 0),
             heart_size, 30,
@@ -117,6 +132,43 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
 
 void RenderHandler::update(float deltaTimeSeconds) {
 
+}
+
+glm::vec2 RenderHandler::get_card_size() {
+    return glm::vec2((float)resolution.x * card_shapes::SX_RATIO, (float)resolution.y * card_shapes::SY_RATIO);
+}
+
+collision2d::Rectangle RenderHandler::get_field_rect() {
+    return collision2d::Rectangle(
+            (float)resolution.x / 2 - fieldSX / 2,
+            (float)resolution.y / 2 - (fieldSY + 4 * line_width),
+            fieldSX,
+            fieldSY * 2 + 4 * line_width
+        );
+}
+
+int RenderHandler::get_index_card() {
+    return selected_card;
+}
+
+void RenderHandler::assign_selected_card(int index, bool selected) {
+    selected_card = index;
+    is_selected = selected;
+}
+
+void RenderHandler::assign_index_card(int index) {
+    if (!is_selected) {
+        selected_card = index;
+    }
+}
+
+void RenderHandler::assign_state_card(bool selected) {
+    is_selected = selected;
+}
+
+void RenderHandler::update_mouse_position(int x, int y) {
+    mouse_x = x;
+    mouse_y = y;
 }
 
 void RenderHandler::get_players(Player *player1, Player *player2) {
@@ -162,16 +214,74 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
 
         c->get_shape()->move_at(glm::vec2(x, y));
 
-        items.push_back({ c->get_shape(), 50 });
+        int layer_change = 0;
+
+        if (i == selected_card) {
+            layer_change = -900;
+            if (is_selected == false) {
+                c->get_shape()->scale_at(glm::vec2(hover_scale_factor, hover_scale_factor));
+                c->get_shape()->move_by(glm::vec2(CardSX * (1 - hover_scale_factor) / 2, CardSY * (1 - hover_scale_factor) / 2));
+            } else {
+                c->get_shape()->scale_at(glm::vec2(selected_scale_factor, selected_scale_factor));
+                c->get_shape()->move_at(glm::vec2(mouse_x - CardSX * selected_scale_factor / 2, mouse_y - CardSY * selected_scale_factor / 2));
+            }
+        } else {
+            c->get_shape()->scale_at(glm::vec2(1, 1));
+        }
+
+        items.push_back({ c->get_shape(), 50 + layer_change});
 
         // Draw mana cost
+        glm::mat3 card_m = c->get_shape()->group_matrix();
+
         int mana = c->get_def()->mana_cost;
         int overlap_mana = 4;
-        for (int i = 0; i < mana; i++) {
-            int x_add = i % overlap_mana * 2 * mana_size;
-            int y_add = (i / overlap_mana) * 2 * mana_size;
-            items.push_back({ Mana, 9 + i, transform2d::Translate(x + x_add, y + CardSY - y_add) });
+        for (int j = 0; j < mana; j++) {
+            int x_add = j % overlap_mana * 2 * mana_size;
+            int y_add = (j / overlap_mana) * 2 * mana_size;
+
+            glm::mat3 trans = card_m * transform2d::Translate(x_add, CardSY - y_add);
+            items.push_back({ Mana, 9 + j + layer_change, trans });
         }
+
+        // Draw health points
+        int hp = c->get_def()->stats.hp;
+        int overlap_hp = 5;
+        for (int i = 0; i < hp; i++) {
+            int y_add = i % overlap_hp * heart_size;
+            int x_add = (i / overlap_hp) * heart_size;
+
+            glm::mat3 trans = card_m * transform2d::Translate(CardSX - x_add, y_add);
+            items.push_back({ Heart, 9 + i + layer_change, trans });
+        }
+
+        // Draw attack points
+        int attack = c->get_def()->stats.damage;
+        int overlap_attack = 7;
+        for (int i = 0; i < attack; i++) {
+            int y_add = i % overlap_attack * sword_size / 2;
+            int x_add = (i / overlap_attack) * sword_size / 1.5;
+
+            glm::mat3 trans = card_m * transform2d::Translate(x_add, y_add);
+            items.push_back({ Attack, 9 + i + layer_change, trans });
+        }
+
+        i++;
+    }
+
+    // Draw player field
+    i = 0;
+    auto field1 = player1->get_field()->get_cards();
+    auto size_f1 = field1.size();
+    for (Card *c : field1) {
+        float total = size_f1 * CardSX + (size_f1 - 1) * GAP;
+        float x = ((float)resolution.x - total) / 2 + i * (CardSX + GAP);
+        float y = ((float)resolution.y / 2 + fieldSY) / 2 - CardSY / 2;
+
+        c->get_shape()->move_at(glm::vec2(x, y));
+        c->get_shape()->scale_at(glm::vec2(1, 1));
+
+        items.push_back({ c->get_shape(), 50});
 
         // Draw health points
         int hp = c->get_def()->stats.hp;
@@ -188,7 +298,7 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
         for (int i = 0; i < attack; i++) {
             int y_add = i % overlap_attack * sword_size / 2;
             int x_add = (i / overlap_attack) * sword_size / 1.5;
-            items.push_back({ Attack, 9, transform2d::Translate(x + x_add, y + y_add) });
+            items.push_back({ Attack, 9 + i, transform2d::Translate(x + x_add, y + y_add) });
         }
 
         i++;

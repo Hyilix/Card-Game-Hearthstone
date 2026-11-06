@@ -15,6 +15,7 @@ class Field {
         ~Field();
 
         std::vector<Card *> get_cards();
+        void add_card(Card *card);
 
     private:
         std::vector<Card *> cards;

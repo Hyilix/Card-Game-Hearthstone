@@ -1,5 +1,4 @@
 #include "Field.h"
-#include "object2d/object2d.h"
 
 Field::Field() {
 }
@@ -13,4 +12,8 @@ Field::~Field() {
 
 std::vector<Card *> Field::get_cards() {
     return cards;
+}
+
+void Field::add_card(Card *card) {
+    cards.push_back(card);
 }

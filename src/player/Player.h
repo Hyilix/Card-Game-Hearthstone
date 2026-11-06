@@ -21,6 +21,8 @@ class Player {
         void add_mana(glm::uint8_t amount = 1);
         void assign_pile(std::vector<Card *> pile);
 
+        Card *remove_card(int index);
+
         std::stack<Card *> get_pile();
         std::vector<Card *> get_hand();
 

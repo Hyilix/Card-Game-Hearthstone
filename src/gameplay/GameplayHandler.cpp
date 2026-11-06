@@ -52,6 +52,13 @@ void GameplayHandler::assign_pile_to_players(glm::ivec2 resolution) {
     }
 }
 
+void GameplayHandler::deal_starting_cards() {
+    for (int i = 0; i < starting_card_count; i++) {
+        player1->take_new_card();
+        player2->take_new_card();
+    }
+}
+
 Player *GameplayHandler::current_player_turn() {
     return (turn & 1) ? player2 : player1;
 }

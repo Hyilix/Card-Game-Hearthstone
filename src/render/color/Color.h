@@ -42,6 +42,7 @@ namespace color {
     constexpr Color PURPLE = Color(102, 0, 204);
     constexpr Color PINK = Color(255, 51, 255);
     constexpr Color YELLOW = Color(255, 255, 0);
+    constexpr Color ROSE = Color(153, 0, 76);
 
     // Card standard colorrs
     constexpr Color CARD_OUTLINE = Color(40, 37, 38);

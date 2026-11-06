@@ -22,3 +22,11 @@ std::pair<bool, glm::vec2> collision2d::line_line(float x1, float y1, float x2, 
 
     return std::pair<bool, glm::vec2>(found, point);
 }
+
+bool collision2d::point_rectangle(int x, int y, float rx, float ry, float w, float h) {
+    return x >= rx && x <= rx + w && y >= ry && y <= ry + h;
+}
+
+bool collision2d::point_rectangle(int x, int y, Rectangle rect) {
+    return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
+}

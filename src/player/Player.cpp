@@ -1,4 +1,5 @@
 #include "Player.h"
+#include <cstdio>
 
 Player::Player() {
     mana_max = 1;
@@ -42,6 +43,26 @@ void Player::assign_pile(std::vector<Card *> pile) {
     for (Card *c : pile) {
         this->pile.push(new Card(c));
     }
+}
+
+Card *Player::remove_card(int index) {
+    // size_t i = 0;
+    // for (Card *c : deck) {
+    //     std::cout << "Before index: " << i << " name: " << c->get_def()->name << std::endl;
+    //     i++;
+    // }
+
+    Card *card = deck[index];
+
+    deck.erase(deck.begin() + index);
+
+    // i = 0;
+    // for (Card *c : deck) {
+    //     std::cout << "After index: " << i << " name: " << c->get_def()->name << std::endl;
+    //     i++;
+    // }
+
+    return card;
 }
 
 std::stack<Card *> Player::get_pile() {

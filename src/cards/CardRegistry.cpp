@@ -7,23 +7,23 @@ namespace {
     const std::array<CardDef, (size_t)CardID::NO_CARDS> DEFS = {{
         // Vanilla
         { CardID::Peasant, "Peasant", {1, 0, 1}, 1 },
-        { CardID::Levy, "Levy", {2, 0, 1}, 1 },
+        { CardID::Levy, "Levy", {1, 0, 2}, 1 },
 
         // Tank
-        { CardID::Giant, "Giant", {2, 0, 5}, 3, true },
-        { CardID::Golem, "Golem", {1, 0, 3}, 2, true },
+        { CardID::Giant, "Giant", {5, 0, 2}, 3, true },
+        { CardID::Golem, "Golem", {3, 0, 1}, 2, true },
 
         // Charge
         { CardID::Knight, "Knight", {3, 0, 3}, 3, false, false, true },
-        { CardID::Bandit, "Bandit", {4, 0, 1}, 4, false, false, true },
+        { CardID::Bandit, "Bandit", {1, 0, 4}, 4, false, false, true },
 
         // Lifesteal
-        { CardID::Vampire, "Vampire", {2, 0, 6}, 5, false, true },
-        { CardID::Stalker, "Stalker", {6, 0, 3}, 6, false, true },
+        { CardID::Vampire, "Vampire", {6, 0, 2}, 5, false, true },
+        { CardID::Stalker, "Stalker", {3, 0, 6}, 6, false, true },
 
         // Silence
-        { CardID::Archer, "Archer", {2, 0, 1}, 2, false, false, false, true },
-        { CardID::Ballista, "Ballista", {8, 0, 3}, 7, false, false, false, true },
+        { CardID::Archer, "Archer", {1, 0, 2}, 2, false, false, false, true },
+        { CardID::Ballista, "Ballista", {3, 0, 8}, 7, false, false, false, true },
 
     }};
 }

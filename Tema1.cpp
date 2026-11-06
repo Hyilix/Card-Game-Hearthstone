@@ -3,11 +3,13 @@
 Tema1::Tema1() {
     gameplay_handler = new GameplayHandler();
     render_handler = new RenderHandler();
+    collision_handler = new CollisionHandler();
 }
 
 Tema1::~Tema1() {
     delete gameplay_handler;
     delete render_handler;
+    delete collision_handler;
 }
 
 void Tema1::Init() {
@@ -29,9 +31,9 @@ void Tema1::Init() {
     // Load all meshes that the game needs
     render_handler->load_meshes(resolution, LINE_WIDTH);
 
-    // for (Mesh *m : meshes) {
-    //     AddMeshToList(m);
-    // }
+    collision_handler->update_card_size(render_handler->get_card_size());
+
+    gameplay_handler->deal_starting_cards();
 }
 
 void Tema1::FrameStart() {
@@ -72,17 +74,36 @@ void Tema1::OnKeyRelease(int key, int mods) {
 }
 
 void Tema1::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
+    collision_handler->update_mouse_position(mouseX, window->GetResolution().y - mouseY);
+    render_handler->update_mouse_position(mouseX, window->GetResolution().y - mouseY);
 
+    int card_index = collision_handler->get_card_from_hand(gameplay_handler->get_player1()->get_hand());
+    render_handler->assign_index_card(card_index);
 }
 
 void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
     // Testing taking cards
-    gameplay_handler->get_player1()->take_new_card();
-    gameplay_handler->get_player2()->take_new_card();
+    // gameplay_handler->get_player1()->take_new_card();
+    if (button == 1) {
+        render_handler->assign_state_card(true);
+    }
 }
 
 void Tema1::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods) {
+    if (button == 1) {
+        render_handler->assign_state_card(false);
 
+        // Remove the card from the hand and put it in the field
+        if (render_handler->get_index_card() != -1) {
+            if (collision2d::point_rectangle(mouseX, window->GetResolution().y - mouseY, render_handler->get_field_rect())) {
+                Card *card = gameplay_handler->get_player1()->remove_card(render_handler->get_index_card());
+                gameplay_handler->get_player1()->get_field()->add_card(card);
+            }
+        }
+
+        int card_index = collision_handler->get_card_from_hand(gameplay_handler->get_player1()->get_hand());
+        render_handler->assign_index_card(card_index);
+    }
 }
 
 void Tema1::OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY) {

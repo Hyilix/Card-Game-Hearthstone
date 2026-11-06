@@ -11,6 +11,8 @@
 #include "render/handle/RenderHandler.h"
 #include "render/color/Color.h"
 #include "object2d/complex_shape/ComplexShape.h"
+#include "object2d/collision2d/handle/CollisionHandler.h"
+#include "object2d/collision2d/collision2d.h"
 
 #define LINE_WIDTH 2
 
@@ -49,6 +51,7 @@ class Tema1 : public gfxc::SimpleScene {
         // Gameplay handler
         GameplayHandler *gameplay_handler = nullptr;
         RenderHandler *render_handler = nullptr;
+        CollisionHandler *collision_handler = nullptr;
 
         std::vector<RenderHandler::RenderItem> items;
     };

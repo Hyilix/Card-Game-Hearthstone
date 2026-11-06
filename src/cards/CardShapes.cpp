@@ -50,7 +50,7 @@ ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
 
         // Tank
         case CardID::Giant:
-            fill = color::GREEN;
+            fill = color::ROSE;
 
             card_shape = object2d::CreateHexagon(
                 "Hexagon_Tank",
