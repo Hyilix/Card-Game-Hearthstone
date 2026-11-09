@@ -14,6 +14,14 @@ namespace collision2d {
         float h;
 
         Rectangle(float x, float y, float w, float h) : x(x), y(y), w(w), h(h) {}
+
+        glm::vec2 get_pos() {
+            return glm::vec2(x, y);
+        }
+
+        glm::vec2 get_size() {
+            return glm::vec2(w, h);
+        }
     };
 
     // Line with Line collision that returns the intersection point

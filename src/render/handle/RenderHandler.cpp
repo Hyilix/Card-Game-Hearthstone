@@ -1,9 +1,11 @@
 #include "RenderHandler.h"
-#include "transform2D.h"
 
 RenderHandler::RenderHandler() {
     surface = new Surface();
     background = new ComplexShape();
+    highlight = new ComplexShape();
+    turn_button = new ComplexShape();
+    turn_timer = new ComplexShape();
 
     Heart = new ComplexShape();
     Attack = new ComplexShape();
@@ -11,11 +13,15 @@ RenderHandler::RenderHandler() {
 
     Heart_shape = new ComplexShape();
     Attack_shape = new ComplexShape();
+    Mana_shape = new ComplexShape();
 }
 
 RenderHandler::~RenderHandler() {
     delete surface;
     delete background;
+    delete highlight;
+    delete turn_button;
+    delete turn_timer;
 
     delete Heart;
     delete Attack;
@@ -23,6 +29,7 @@ RenderHandler::~RenderHandler() {
 
     delete Heart_shape;
     delete Attack_shape;
+    delete Mana_shape;
 }
 
 // TODO: Add surface an UI support
@@ -63,6 +70,13 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
             color::TABLE_OUTLINE,
             false);
     background->add_mesh(outline2);
+
+    Mesh *hand_zones = object2d::CreateRectangle(
+            "hand_zones", glm::vec2(0, -(float)resolution.y),
+            fieldSX, (float)resolution.y * 2,
+            color::HARDWOOD,
+            true);
+    background->add_mesh(hand_zones);
 
     // Initialize icons
     // Sword
@@ -110,17 +124,27 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
     Heart->add_mesh(heart_background);
 
     // Mana
-    Mesh *mana_outline = object2d::CreateHexagon(
+    Mesh *mana_outline = object2d::CreateSnowflake(
             "Mana_icon_outline", glm::vec2(mana_size / 3, 0),
             mana_size,
+            100,
             color::BLACK,
             false);
     Mana->add_mesh(mana_outline);
 
-    Mesh *mana_background = object2d::CreateHexagon(
+    Mesh *mana_shape = object2d::CreateSnowflake(
+            "Mana_icon_shape", glm::vec2(mana_size / 3, 0),
+            mana_size,
+            100,
+            color::BLACK,
+            true);
+    Mana_shape->add_mesh(mana_shape);
+
+    Mesh *mana_background = object2d::CreateSnowflake(
             "Mana_icon_background", glm::vec2(mana_size / 3, 0),
             mana_size,
-            color::BLUE,
+            100,
+            color::SNOW,
             true);
     Mana->add_mesh(mana_background);
 
@@ -128,10 +152,38 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
 
     // Build Card Back Texture
     BackShape = card_shapes::build_back(resolution);
+
+    // Build Card highlight Texture
+    highlight = card_shapes::build_highlight(resolution);
+
+    auto rect = get_turn_button_rect();
+
+    // Build Turn End Button texture
+    Mesh *button_background = object2d::CreateRectangle(
+            "End_Turn_Button_Background", glm::vec2(0, 0),
+            rect.w,
+            rect.h,
+            color::HARDWOOD,
+            true);
+    turn_button->add_mesh(button_background);
+
+    auto draw_rect = get_draw1_rect();
+    auto pos = draw_rect.get_pos();
+
+    turn_button->move_at(rect.get_pos());
+
+    Mesh *turn_rect = object2d::CreateRectangle(
+            "Turn_rect", glm::vec2(0, 0),
+            rect.w,
+            rect.h,
+            color::RED,
+            true);
+    turn_timer->add_mesh(turn_rect);
+    turn_timer->move_at(rect.get_pos());
 }
 
-void RenderHandler::update(float deltaTimeSeconds) {
-
+void RenderHandler::update_turn_timer(float ratio) {
+    turn_timer->scale_at(glm::vec2(ratio, 1));
 }
 
 glm::vec2 RenderHandler::get_card_size() {
@@ -147,8 +199,40 @@ collision2d::Rectangle RenderHandler::get_field_rect() {
         );
 }
 
+collision2d::Rectangle RenderHandler::get_draw1_rect(int index) {
+    float CardSX = (float)resolution.x * card_shapes::SX_RATIO;
+    float CardSY = (float)resolution.y * card_shapes::SY_RATIO;
+
+    // fieldSX / fieldSY may be uninitialized
+    float x = (float)resolution.x / 2 - fieldSX / 2 - (float)resolution.x * card_shapes::SX_RATIO * (1.5 + 0.2 * index);
+    float y =(float)resolution.y / 2 - (fieldSY + 4 * line_width) + (float)resolution.y * card_shapes::SY_RATIO / 8;
+
+    return collision2d::Rectangle(x, y, CardSX, CardSY);
+}
+
+collision2d::Rectangle RenderHandler::get_turn_button_rect() {
+    auto draw_rect = get_draw1_rect();
+    auto pos = draw_rect.get_pos();
+
+    float CardSX = (float)resolution.x * card_shapes::SX_RATIO;
+    float CardSY = (float)resolution.y * card_shapes::SY_RATIO;
+
+    float x = pos.x;
+    float y = (float)resolution.y / 2 - CardSY / 16;
+
+    return collision2d::Rectangle(x, y, CardSX, CardSY / 8);
+}
+
 int RenderHandler::get_index_card() {
     return selected_card;
+}
+
+int RenderHandler::get_ally_index() {
+    return selected_unit_ally;
+}
+
+int RenderHandler::get_enemy_index() {
+    return selected_unit_enemy;
 }
 
 void RenderHandler::assign_selected_card(int index, bool selected) {
@@ -171,6 +255,18 @@ void RenderHandler::update_mouse_position(int x, int y) {
     mouse_y = y;
 }
 
+void RenderHandler::assign_ally_unit(int index) {
+    selected_unit_ally = index;
+}
+
+void RenderHandler::assign_enemy_unit(int index) {
+    selected_unit_enemy = index;
+}
+
+void RenderHandler::assign_ally_ready(bool val) {
+    is_unit_ready = val;
+}
+
 void RenderHandler::get_players(Player *player1, Player *player2) {
     this->player1 = player1;
     this->player2 = player2;
@@ -183,157 +279,215 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
     // Render the background last
     items.push_back({ background, (int)(1 << 16) });
 
+    items.push_back({ turn_button, 10 });
+    items.push_back({ turn_timer, 9 });
+
     // Player 1
-    // Draw 1, 2 or 3 cards where the pile is
-    size_t plr1_pile_size = player1->get_pile().size();
-    for (int i = 0; i < 3; i++) {
-        if (plr1_pile_size >= 1 + i) {
-            items.push_back({
-                BackShape,
-                10 + i,
-                transform2d::Translate(
-                    (float)resolution.x / 2 - fieldSX / 2 - (float)resolution.x * card_shapes::SX_RATIO * (1.5 + 0.2 * i),
-                    (float)resolution.y / 2 - (fieldSY + 4 * line_width) + (float)resolution.y * card_shapes::SY_RATIO / 8
-                )
-            });
-        }
-    }
-
-    // Draw player hand
-    size_t i = 0;
-    auto hand1 = player1->get_hand();
-    auto size1 = hand1.size();
-
-    float CardSX = (float)resolution.x * card_shapes::SX_RATIO;
-    float CardSY = (float)resolution.y * card_shapes::SY_RATIO;
-
-    for (Card *c : hand1) {
-        float total = size1 * CardSX + (size1 - 1) * GAP;
-        float x = ((float)resolution.x - total) / 2 + i * (CardSX + GAP);
-        float y = ((float)resolution.y / 2 - (fieldSY + 4 * line_width)) / 2 - CardSY / 2;
-
-        c->get_shape()->move_at(glm::vec2(x, y));
-
-        int layer_change = 0;
-
-        if (i == selected_card) {
-            layer_change = -900;
-            if (is_selected == false) {
-                c->get_shape()->scale_at(glm::vec2(hover_scale_factor, hover_scale_factor));
-                c->get_shape()->move_by(glm::vec2(CardSX * (1 - hover_scale_factor) / 2, CardSY * (1 - hover_scale_factor) / 2));
-            } else {
-                c->get_shape()->scale_at(glm::vec2(selected_scale_factor, selected_scale_factor));
-                c->get_shape()->move_at(glm::vec2(mouse_x - CardSX * selected_scale_factor / 2, mouse_y - CardSY * selected_scale_factor / 2));
+    {
+        // Draw 1, 2 or 3 cards where the pile is
+        size_t plr1_pile_size = player1->get_pile().size();
+        for (int i = 0; i < 3; i++) {
+            if (plr1_pile_size >= 1 + i) {
+                items.push_back({
+                    BackShape,
+                    10 + i,
+                    transform2d::Translate(
+                        // (float)resolution.x / 2 - fieldSX / 2 - (float)resolution.x * card_shapes::SX_RATIO * (1.5 + 0.2 * i),
+                        // (float)resolution.y / 2 - (fieldSY + 4 * line_width) + (float)resolution.y * card_shapes::SY_RATIO / 8
+                        get_draw1_rect(i).x, get_draw1_rect(i).y
+                    )
+                });
             }
-        } else {
-            c->get_shape()->scale_at(glm::vec2(1, 1));
         }
 
-        items.push_back({ c->get_shape(), 50 + layer_change});
+        // Draw player hand
+        size_t i = 0;
+        auto hand1 = player1->get_hand();
+        auto size1 = hand1.size();
 
-        // Draw mana cost
-        glm::mat3 card_m = c->get_shape()->group_matrix();
+        float CardSX = (float)resolution.x * card_shapes::SX_RATIO;
+        float CardSY = (float)resolution.y * card_shapes::SY_RATIO;
 
-        int mana = c->get_def()->mana_cost;
-        int overlap_mana = 4;
-        for (int j = 0; j < mana; j++) {
-            int x_add = j % overlap_mana * 2 * mana_size;
-            int y_add = (j / overlap_mana) * 2 * mana_size;
+        for (Card *c : hand1) {
+            float total = size1 * CardSX + (size1 - 1) * GAP;
+            float x = ((float)resolution.x - total) / 2 + i * (CardSX + GAP);
+            float y = ((float)resolution.y / 2 - (fieldSY + 4 * line_width)) / 2 - CardSY / 2;
 
-            glm::mat3 trans = card_m * transform2d::Translate(x_add, CardSY - y_add);
-            items.push_back({ Mana, 9 + j + layer_change, trans });
+            c->get_shape()->move_at(glm::vec2(x, y));
+
+            int layer_change = 0;
+
+            if (i == selected_card) {
+                layer_change = -900;
+                if (is_selected == false) {
+                    c->get_shape()->scale_at(glm::vec2(hover_scale_factor, hover_scale_factor));
+                    c->get_shape()->move_by(glm::vec2(CardSX * (1 - hover_scale_factor) / 2, CardSY * (1 - hover_scale_factor) / 2));
+                } else {
+                    c->get_shape()->scale_at(glm::vec2(selected_scale_factor, selected_scale_factor));
+                    c->get_shape()->move_at(glm::vec2(mouse_x - CardSX * selected_scale_factor / 2, mouse_y - CardSY * selected_scale_factor / 2));
+                }
+            } else {
+                c->get_shape()->scale_at(glm::vec2(1, 1));
+            }
+
+            items.push_back({ c->get_shape(), 50 + layer_change});
+
+            // Draw mana cost
+            glm::mat3 card_m = c->get_shape()->group_matrix();
+
+            int mana = c->get_def()->mana_cost;
+            int overlap_mana = 4;
+            for (int j = 0; j < mana; j++) {
+                int x_add = j % overlap_mana * 2 * mana_size + (j % overlap_mana) * MANA_GAP;
+                int y_add = (j / overlap_mana) * 2 * mana_size;
+
+                glm::mat3 trans = card_m * transform2d::Translate(x_add, CardSY - y_add);
+                items.push_back({ Mana, 9 + j + layer_change, trans });
+            }
+
+            // Draw health points
+            int hp = c->get_def()->stats.hp;
+            int overlap_hp = 5;
+            for (int i = 0; i < hp; i++) {
+                int y_add = i % overlap_hp * heart_size;
+                int x_add = (i / overlap_hp) * heart_size;
+
+                glm::mat3 trans = card_m * transform2d::Translate(CardSX - x_add,  y_add);
+                items.push_back({ Heart, 9 + i + layer_change, trans });
+            }
+
+            // Draw attack points
+            int attack = c->get_def()->stats.damage;
+            int overlap_attack = 7;
+            for (int i = 0; i < attack; i++) {
+                int y_add = i % overlap_attack * sword_size / 2;
+                int x_add = (i / overlap_attack) * sword_size / 1.5;
+
+                glm::mat3 trans = card_m * transform2d::Translate(x_add, y_add);
+                items.push_back({ Attack, 9 + i + layer_change, trans });
+            }
+
+            i++;
         }
 
-        // Draw health points
-        int hp = c->get_def()->stats.hp;
-        int overlap_hp = 5;
-        for (int i = 0; i < hp; i++) {
-            int y_add = i % overlap_hp * heart_size;
-            int x_add = (i / overlap_hp) * heart_size;
+        // Draw player field
+        i = 0;
+        auto field1 = player1->get_field()->get_units();
+        auto size_f1 = field1.size();
+        for (Unit *unit : field1) {
+            float total = size_f1 * CardSX + (size_f1 - 1) * GAP;
+            float x = ((float)resolution.x - total) / 2 + i * (CardSX + GAP);
+            float y = ((float)resolution.y / 2 + fieldSY) / 2 - CardSY / 2;
 
-            glm::mat3 trans = card_m * transform2d::Translate(CardSX - x_add, y_add);
-            items.push_back({ Heart, 9 + i + layer_change, trans });
+            unit->get_shape()->move_at(glm::vec2(x, y));
+            unit->get_shape()->scale_at(glm::vec2(1, 1));
+
+            items.push_back({ unit->get_shape(), 50});
+
+            if (unit->can_be_used()) {
+                items.push_back({ highlight, 40, transform2d::Translate(x, y) });
+            }
+
+            // Draw health points
+            int hp = unit->get_hp();
+            int overlap_hp = 5;
+            for (int i = 0; i < hp; i++) {
+                int y_add = i % overlap_hp * heart_size;
+                int x_add = (i / overlap_hp) * heart_size;
+                items.push_back({ Heart, 9 + i, transform2d::Translate(x + CardSX - x_add, y + y_add) });
+            }
+
+            int max_hp = unit->get_max_hp();
+            for (int i = hp; i < max_hp; i++) {
+                int y_add = i % overlap_hp * heart_size;
+                int x_add = (i / overlap_hp) * heart_size;
+                items.push_back({ Heart_shape, 9 + i, transform2d::Translate(x + CardSX - x_add, y + y_add) });
+            }
+
+            // Draw attack points
+            int attack = unit->get_damage();
+            int overlap_attack = 7;
+            for (int i = 0; i < attack; i++) {
+                int y_add = i % overlap_attack * sword_size / 2;
+                int x_add = (i / overlap_attack) * sword_size / 1.5;
+                items.push_back({ Attack, 9 + i, transform2d::Translate(x + x_add, y + y_add) });
+            }
+
+            i++;
         }
 
-        // Draw attack points
-        int attack = c->get_def()->stats.damage;
-        int overlap_attack = 7;
-        for (int i = 0; i < attack; i++) {
-            int y_add = i % overlap_attack * sword_size / 2;
-            int x_add = (i / overlap_attack) * sword_size / 1.5;
+        // Draw current mana crystals
+        int mana = player1->get_mana();
+        float x_pos = ((float)resolution.x - ((float)resolution.x - fieldSX) / 2) + (float)resolution.x * 1 / 128;
+        float y_pos = ((float)resolution.y / 2 - fieldSY) * 7 / 8;
+        for (int i = 0; i < mana; i++) {
+            int x_add = i * 2 * mana_size + i * MANA_GAP;
 
-            glm::mat3 trans = card_m * transform2d::Translate(x_add, y_add);
-            items.push_back({ Attack, 9 + i + layer_change, trans });
+            glm::mat3 trans = transform2d::Translate(x_add + x_pos, y_pos);
+            items.push_back({ Mana, 9 + i, trans });
         }
 
-        i++;
+        // Draw unavalible mana crystals until we reach maximum
+        for (int i = mana; i < player1->get_mana_max(); i++) {
+            int x_add = i * 2 * mana_size + i * MANA_GAP;
+
+            glm::mat3 trans = transform2d::Translate(x_add + x_pos, y_pos);
+            items.push_back({ Mana_shape, 9 + i, trans });
+        }
     }
 
-    // Draw player field
-    i = 0;
-    auto field1 = player1->get_field()->get_cards();
-    auto size_f1 = field1.size();
-    for (Card *c : field1) {
-        float total = size_f1 * CardSX + (size_f1 - 1) * GAP;
-        float x = ((float)resolution.x - total) / 2 + i * (CardSX + GAP);
-        float y = ((float)resolution.y / 2 + fieldSY) / 2 - CardSY / 2;
-
-        c->get_shape()->move_at(glm::vec2(x, y));
-        c->get_shape()->scale_at(glm::vec2(1, 1));
-
-        items.push_back({ c->get_shape(), 50});
-
-        // Draw health points
-        int hp = c->get_def()->stats.hp;
-        int overlap_hp = 5;
-        for (int i = 0; i < hp; i++) {
-            int y_add = i % overlap_hp * heart_size;
-            int x_add = (i / overlap_hp) * heart_size;
-            items.push_back({ Heart, 9 + i, transform2d::Translate(x + CardSX - x_add, y + y_add) });
-        }
-
-        // Draw attack points
-        int attack = c->get_def()->stats.damage;
-        int overlap_attack = 7;
-        for (int i = 0; i < attack; i++) {
-            int y_add = i % overlap_attack * sword_size / 2;
-            int x_add = (i / overlap_attack) * sword_size / 1.5;
-            items.push_back({ Attack, 9 + i, transform2d::Translate(x + x_add, y + y_add) });
-        }
-
-        i++;
-    }
 
     // Player 2
-    // Draw 1, 2 or 3 cards where the pile is
-    size_t plr2_pile_size = player2->get_pile().size();
-    for (int i = 0; i < 3; i++) {
-        if (plr2_pile_size >= 1 + i) {
-            items.push_back({
-                BackShape,
-                10 + i,
-                transform2d::Translate(
-                    (float)resolution.x / 2 - fieldSX / 2 - (float)resolution.x * card_shapes::SX_RATIO * (1.5 + 0.2 * i),
-                    (float)resolution.y / 2 + (float)resolution.y * card_shapes::SY_RATIO / 8
-                )
-            });
+    {
+        // Draw 1, 2 or 3 cards where the pile is
+        size_t plr2_pile_size = player2->get_pile().size();
+        for (int i = 0; i < 3; i++) {
+            if (plr2_pile_size >= 1 + i) {
+                items.push_back({
+                    BackShape,
+                    10 + i,
+                    transform2d::Translate(
+                        (float)resolution.x / 2 - fieldSX / 2 - (float)resolution.x * card_shapes::SX_RATIO * (1.5 + 0.2 * i),
+                        (float)resolution.y / 2 + (float)resolution.y * card_shapes::SY_RATIO / 8
+                    )
+                });
+            }
         }
-    }
 
-    // Draw player hand
-    i = 0;
-    auto hand2 = player2->get_hand();
-    auto size2 = hand2.size();
-    for (Card *c : hand2) {
-        float total = size2 * (float)resolution.x * card_shapes::SX_RATIO + (size2 - 1) * GAP;
-        float x = ((float)resolution.x - total) / 2 + i * ((float)resolution.x * card_shapes::SX_RATIO + GAP);
-        float y = ((float)resolution.y / 2 + fieldSY) + ((float)resolution.y / 2 - fieldSY) / 2 - (float)resolution.y * card_shapes::SY_RATIO / 2;
+        // Draw player hand
+        size_t i = 0;
+        auto hand2 = player2->get_hand();
+        auto size2 = hand2.size();
+        for (Card *c : hand2) {
+            float total = size2 * (float)resolution.x * card_shapes::SX_RATIO + (size2 - 1) * GAP;
+            float x = ((float)resolution.x - total) / 2 + i * ((float)resolution.x * card_shapes::SX_RATIO + GAP);
+            float y = ((float)resolution.y / 2 + fieldSY) + ((float)resolution.y / 2 - fieldSY) / 2 - (float)resolution.y * card_shapes::SY_RATIO / 2;
 
-        // c->get_shape()->move_at(glm::vec2(x, y));
+            // c->get_shape()->move_at(glm::vec2(x, y));
 
-        items.push_back({ BackShape, 10, transform2d::Translate(x, y) });
+            items.push_back({ BackShape, 10, transform2d::Translate(x, y) });
 
-        i++;
+            i++;
+        }
+
+        // Draw current mana crystals
+        int mana = player2->get_mana();
+        float x_pos = ((float)resolution.x - ((float)resolution.x - fieldSX) / 2) + (float)resolution.x * 1 / 128;
+        float y_pos = (float)resolution.y - ((float)resolution.y / 2 - fieldSY) * 7 / 8;
+        for (int i = 0; i < mana; i++) {
+            int x_add = i * 2 * mana_size + i * MANA_GAP;
+
+            glm::mat3 trans = transform2d::Translate(x_add + x_pos, y_pos);
+            items.push_back({ Mana, 9 + i, trans });
+        }
+
+        // Draw unavalible mana crystals until we reach maximum
+        for (int i = mana; i < player2->get_mana_max(); i++) {
+            int x_add = i * 2 * mana_size + i * MANA_GAP;
+
+            glm::mat3 trans = transform2d::Translate(x_add + x_pos, y_pos);
+            items.push_back({ Mana_shape, 9 + i, trans });
+        }
     }
 
     // Sort the items based on their layer

@@ -15,7 +15,8 @@ Tema1::~Tema1() {
 void Tema1::Init() {
     glLineWidth(LINE_WIDTH);
 
-    // TODO: Implement your own camera
+    // Camera implementation took from camera.h
+    // Forum said it's ok for this homework
     glm::ivec2 resolution = window->GetResolution();
     auto camera = GetSceneCamera();
     camera->SetOrthographic(0, (float)resolution.x, 0, (float)resolution.y, 0.01f, 400);
@@ -38,10 +39,9 @@ void Tema1::Init() {
 
 void Tema1::FrameStart() {
     // Clear screen
-    glClearColor(0, 0, 0.15f, 1);
+    glClearColor(0.239f, 0.169f, 0.122f, 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    // TODO: Move this from framestart to other functions?
     // Set viewport
     glm::ivec2 resolution = window->GetResolution();
     glViewport(0, 0, resolution.x, resolution.y);
@@ -54,6 +54,13 @@ void Tema1::Update(float deltaTimeSeconds) {
     render_handler->build_draw_list(items);
     for (auto item : items) {
         render_shape(item.shape, item.matrix, DEFAULT_SHADER);
+    }
+
+    bool timeup = gameplay_handler->add_time(deltaTimeSeconds);
+    render_handler->update_turn_timer((GameplayHandler::TURN_DURATION - gameplay_handler->get_time()) / GameplayHandler::TURN_DURATION);
+
+    if (timeup) {
+        gameplay_handler->advance_turn();
     }
 }
 
@@ -84,20 +91,47 @@ void Tema1::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
 void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
     // Testing taking cards
     // gameplay_handler->get_player1()->take_new_card();
-    if (button == 1) {
+    if (button == 1 && gameplay_handler->is_player1_turn()) {
         render_handler->assign_state_card(true);
+
+        if (collision2d::point_rectangle(mouseX, window->GetResolution().y - mouseY, render_handler->get_draw1_rect())) {
+            gameplay_handler->get_player1()->take_new_card();
+        }
+
+        if (collision2d::point_rectangle(mouseX, window->GetResolution().y - mouseY, render_handler->get_turn_button_rect())) {
+            gameplay_handler->advance_turn();
+        }
+
+        int ally_index = collision_handler->get_unit_from_field(gameplay_handler->get_player1()->get_field()->get_units());
+        int enemy_index = collision_handler->get_unit_from_field(gameplay_handler->get_player2()->get_field()->get_units());
+
+        // Selected enemy unit
+        render_handler->assign_enemy_unit(enemy_index);
+        if (enemy_index != -1) {
+            if (render_handler->get_ally_index() != -1) {
+
+            }
+        }
+
+        // Selected ally unit
+        render_handler->assign_ally_unit(ally_index);
+        if (ally_index != -1) {
+            render_handler->assign_ally_ready(gameplay_handler->get_player1()->get_field()->get_units()[ally_index]->can_be_used());
+            if (render_handler->get_enemy_index() != -1) {
+
+            }
+        }
     }
 }
 
 void Tema1::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods) {
-    if (button == 1) {
+    if (button == 1 && gameplay_handler->is_player1_turn()) {
         render_handler->assign_state_card(false);
 
         // Remove the card from the hand and put it in the field
         if (render_handler->get_index_card() != -1) {
             if (collision2d::point_rectangle(mouseX, window->GetResolution().y - mouseY, render_handler->get_field_rect())) {
-                Card *card = gameplay_handler->get_player1()->remove_card(render_handler->get_index_card());
-                gameplay_handler->get_player1()->get_field()->add_card(card);
+                gameplay_handler->get_player1()->add_to_field(render_handler->get_index_card());
             }
         }
 

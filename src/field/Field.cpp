@@ -5,15 +5,15 @@ Field::Field() {
 
 Field::~Field() {
     // Clear all cards
-    for (Card *c : cards) {
+    for (Unit *c : units) {
         delete c;
     }
 }
 
-std::vector<Card *> Field::get_cards() {
-    return cards;
+std::vector<Unit *> Field::get_units() {
+    return units;
 }
 
-void Field::add_card(Card *card) {
-    cards.push_back(card);
+void Field::add_unit(Unit *unit) {
+    units.push_back(unit);
 }

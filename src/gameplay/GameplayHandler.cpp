@@ -54,8 +54,8 @@ void GameplayHandler::assign_pile_to_players(glm::ivec2 resolution) {
 
 void GameplayHandler::deal_starting_cards() {
     for (int i = 0; i < starting_card_count; i++) {
-        player1->take_new_card();
-        player2->take_new_card();
+        player1->take_new_card(true);
+        player2->take_new_card(true);
     }
 }
 
@@ -63,7 +63,47 @@ Player *GameplayHandler::current_player_turn() {
     return (turn & 1) ? player2 : player1;
 }
 
+Player *GameplayHandler::opposite_player_turn() {
+    return (turn & 1) ? player1 : player2;
+}
+
+bool GameplayHandler::is_player1_turn() {
+    return !(turn & 0);
+}
+
+bool GameplayHandler::is_player2_turn() {
+    return turn & 1;
+}
+
+bool GameplayHandler::add_time(float time) {
+    current_timer += time;
+
+    // Your time is up, my time is now
+    if (current_timer > TURN_DURATION) {
+        current_timer = TURN_DURATION;
+        return true;
+    }
+
+    return false;
+}
+
+float GameplayHandler::get_time() {
+    return current_timer;
+}
+
 void GameplayHandler::advance_turn() {
     turn++;
+    current_timer = 0;
+    // Since all players start with 1 mana, don't add for the first time player 2 plays
+    if (turn != 1) {
+        current_player_turn()->add_mana();
+    }
+    current_player_turn()->set_to_take();
+    current_player_turn()->activate_units();
+
+    // Skip player2 turn for now
+    if (is_player2_turn()) {
+        advance_turn();
+    }
 }
 

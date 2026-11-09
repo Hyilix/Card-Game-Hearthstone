@@ -1,4 +1,5 @@
 #include "CardShapes.h"
+#include "object2d/complex_shape/ComplexShape.h"
 #include "object2d/object2d.h"
 #include "utils/math_utils.h"
 
@@ -367,3 +368,20 @@ ComplexShape *card_shapes::build_back(glm::ivec2 resolution) {
     return shape;
 }
 
+ComplexShape *card_shapes::build_highlight(glm::ivec2 resolution) {
+    ComplexShape *shape = new ComplexShape();
+
+    const float CardSX = (float)resolution.x * card_shapes::SX_RATIO;
+    const float CardSY = (float)resolution.y * card_shapes::SY_RATIO;
+
+    Mesh *rect = object2d::CreateRectangle(
+            "highlight",
+            glm::vec2(0, 0),
+            CardSX, CardSY,
+            color::GOLD,
+            false
+        );
+    shape->add_mesh(rect);
+
+    return shape;
+}

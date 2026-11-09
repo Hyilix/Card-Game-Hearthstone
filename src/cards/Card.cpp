@@ -19,7 +19,7 @@ int Card::get_mana_cost() {
 }
 
 Unit *Card::spawn_unit() {
-    return new Unit(*def);
+    return new Unit(*def, shape);
 }
 
 const CardDef *Card::get_def() {

@@ -4,17 +4,41 @@ Unit::Unit() {
 
 }
 
-Unit::Unit(const CardDef &def) {
+Unit::Unit(const CardDef &def, ComplexShape *texture) {
     hp = def.stats.hp;
     max_hp = hp;
 
     shield = def.stats.shield;
 
     damage = def.stats.damage;
+
+    shape = texture;
+
+    can_use = false;
 }
 
 Unit::~Unit() {
 
+}
+
+ComplexShape *Unit::get_shape() {
+    return shape;
+}
+
+int Unit::get_hp() {
+    return hp;
+}
+
+int Unit::get_max_hp() {
+    return max_hp;
+}
+
+int Unit::get_shield() {
+    return shield;
+}
+
+int Unit::get_damage() {
+    return damage;
 }
 
 int Unit::take_damage(int amount, bool ignore_shield) {
@@ -45,4 +69,12 @@ void Unit::heal_shield(int amount) {
 
 bool Unit::is_dead() {
     return hp <= 0;
+}
+
+bool Unit::can_be_used() {
+    return can_use;
+}
+
+void Unit::activate(bool val) {
+    can_use = val;
 }

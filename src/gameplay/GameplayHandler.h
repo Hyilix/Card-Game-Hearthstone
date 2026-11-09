@@ -6,6 +6,8 @@
 
 class GameplayHandler {
     public:
+        static constexpr float TURN_DURATION = 20.0f;
+
         GameplayHandler();
         ~GameplayHandler();
 
@@ -20,9 +22,22 @@ class GameplayHandler {
 
         void deal_starting_cards();
 
+        Player *current_player_turn();
+        Player *opposite_player_turn();
+
+        bool is_player1_turn();
+        bool is_player2_turn();
+
+        bool add_time(float time);
+        float get_time();
+
+        void advance_turn();
+
     private:
         Player *player1 = nullptr;
         Player *player2 = nullptr;
+
+        float current_timer = 0.0f;
 
         // Gameplay values
         size_t cards_per_deck = 30;
@@ -31,7 +46,4 @@ class GameplayHandler {
         bool plr1_first = false;
 
         int starting_card_count = 5;
-
-        Player *current_player_turn();
-        void advance_turn();
 };

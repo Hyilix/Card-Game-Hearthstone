@@ -22,4 +22,7 @@ namespace card_shapes {
 
     // Build the back of the card texture
     ComplexShape *build_back(glm::ivec2 resolution);
+
+    // Build the highlight of the card texture
+    ComplexShape *build_highlight(glm::ivec2 resolution);
 }

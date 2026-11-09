@@ -32,3 +32,19 @@ int CollisionHandler::get_card_from_hand(std::vector<Card *> cards) {
 
     return -1;
 }
+
+int CollisionHandler::get_unit_from_field(std::vector<Unit *> units) {
+    int i = 0;
+
+    for (Unit *u : units) {
+        auto corner = u->get_shape()->get_corner();
+
+        if (collision2d::point_rectangle(mouse_x, mouse_y, corner.x, corner.y, card_sx, card_sy)) {
+            return i;
+        }
+
+        i++;
+    }
+
+    return -1;
+}

@@ -363,7 +363,7 @@ Mesh *object2d::CreateHeart(
     return shape;
 }
 
-Mesh *object2d::CreateFlower(
+Mesh *object2d::CreateSnowflake(
     const std::string name,
     glm::vec2 center,
     float length,
@@ -381,17 +381,20 @@ Mesh *object2d::CreateFlower(
         indices.push_back(0);
     }
 
-    const float a = 0.9f, b = 1.7f, n = 0.8f, c = 1.6f, m = 7.5f;
+    const float a = length;          // longest arm reaches exactly `length`
+    const float base = 0.3f;         // core radius
+    const float main_arm = 0.8f;     // long arms (base + main = 1.0)
+    const float side_arm = 0.55f;    // short spikes between the arms
+    const float sharp = 5.0f;       // higher = thinner spikes
 
-    const float theta_max = 12.0f * object2d::PI_VAL;
-    const float r_bound = a + b / (c - 1.0f);
-    const float k = length / r_bound;
+    for (int i = 0; i < segments; i++) {
+        float angle = 2.0f * object2d::PI_VAL * i / segments;
 
-    for (int i = 0; i <= segments; i++) {
-        float theta = theta_max * i / segments;
-        float r = k * (a + b * sin(n * theta) / (c + cos(m * theta)));
+        float r = a * (base
+                     + main_arm * pow(fabs(cos(3.0f * angle)), sharp)
+                     + side_arm * pow(fabs(sin(3.0f * angle)), sharp));
 
-        glm::vec2 pos(r * cos(theta), r * sin(theta));
+        glm::vec2 pos(r * cos(angle), r * sin(angle));   // symmetric: no vertical shift
         vertices.push_back(VertexFormat(TO_3D(center) + TO_3D(pos), color.to_vec3()));
     }
     object2d::LEVEL += 0.1f;
@@ -409,7 +412,6 @@ Mesh *object2d::CreateFlower(
 
     return shape;
 }
-
 Mesh *object2d::CreateSword(
     const std::string name,
     glm::vec2 center,
@@ -494,4 +496,3 @@ Mesh *object2d::CreateSword(
 
     return shape;
 }
-

@@ -112,9 +112,9 @@ namespace object2d {
                         const color::Color &color,
                         bool fill = true);
 
-    Mesh *CreateFlower(const std::string name,
+    Mesh *CreateSnowflake(const std::string name,
                         glm::vec2 center,
-                        float lenght,
+                        float length,
                         int segments,
                         const color::Color &color,
                         bool fill = true);
