@@ -4,17 +4,24 @@ Unit::Unit() {
 
 }
 
-Unit::Unit(const CardDef &def, ComplexShape *texture) {
-    hp = def.stats.hp;
+Unit::Unit(const CardDef *def, ComplexShape *texture) {
+    this->def = def;
+
+    hp = def->stats.hp;
     max_hp = hp;
 
-    shield = def.stats.shield;
+    shield = def->stats.shield;
 
-    damage = def.stats.damage;
+    damage = def->stats.damage;
 
     shape = texture;
 
-    can_use = false;
+    can_use = def->charge;
+
+    tank_ab = def->tank;
+    lifesteal_ab = def->lifesteal;
+    charge_ab = def->charge;
+    silence_ab = def->silence;
 }
 
 Unit::~Unit() {
@@ -40,6 +47,10 @@ int Unit::get_shield() {
 int Unit::get_damage() {
     return damage;
 }
+
+// const CardDef *Unit::get_def() {
+//     return def;
+// }
 
 int Unit::take_damage(int amount, bool ignore_shield) {
     // Handle shield damage
@@ -71,10 +82,79 @@ bool Unit::is_dead() {
     return hp <= 0;
 }
 
+bool Unit::is_tank() {
+    return tank_ab;
+}
+
+bool Unit::is_lifesteal() {
+    return lifesteal_ab;
+}
+
+bool Unit::is_charge() {
+    return charge_ab;
+}
+
+bool Unit::is_silence() {
+    return silence_ab;
+}
+
+bool Unit::is_tank_active() {
+    return tank_ab && !is_silenced;
+}
+
+bool Unit::is_lifesteal_active() {
+    return lifesteal_ab && !is_silenced;
+}
+
+bool Unit::is_charge_active() {
+    return charge_ab && !is_silenced;
+}
+
+bool Unit::is_silence_active() {
+    return silence_ab && !is_silenced;
+}
+
 bool Unit::can_be_used() {
     return can_use;
 }
 
+bool Unit::has_been_silenced() {
+    return is_silenced;
+}
+
 void Unit::activate(bool val) {
     can_use = val;
+}
+
+void Unit::combat(Unit *other) {
+    this->activate(false);
+    int damage_took = this->take_damage(other->get_damage());
+    int damage_dealt = other->take_damage(this->get_damage());
+
+    // If I am not silenced, attempt to silence the enemy
+    if (!this->has_been_silenced()) {
+        other->silence(is_silenced);
+    }
+
+    // Handle my lifesteal
+    if (this->is_lifesteal() && !this->has_been_silenced()) {
+        this->heal_hp(damage_dealt);
+    }
+
+    // Handle enemy lifesteal
+    if (other->is_lifesteal() && !other->has_been_silenced()) {
+        other->heal_hp(damage_took);
+    }
+}
+
+void Unit::silence(bool val) {
+    is_silenced = true;
+}
+
+int Unit::unit_value() {
+    return hp + damage + (is_tank_active() ? 2 : 0) + (is_lifesteal_active() ? 2 : 0) + (is_silence_active() ? 1 : 0);
+}
+
+bool Unit::is_hero() {
+    return false;
 }

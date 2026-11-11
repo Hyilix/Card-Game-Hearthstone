@@ -1,11 +1,5 @@
 #include "CardShapes.h"
-#include "object2d/complex_shape/ComplexShape.h"
-#include "object2d/object2d.h"
-#include "utils/math_utils.h"
 
-// TODO: Add different shapes based on all id's
-// TODO: Make a paper field to write on it what it is
-// TODO: Make a way to display Mana, Health, Shield, Attack (if necessary per card)
 ComplexShape *card_shapes::build(glm::ivec2 resolution, CardID id) {
     ComplexShape *shape = new ComplexShape();
 

@@ -54,5 +54,7 @@ class Tema1 : public gfxc::SimpleScene {
         CollisionHandler *collision_handler = nullptr;
 
         std::vector<RenderHandler::RenderItem> items;
+        bool aiming = false;
+        glm::vec2 aim_from, cursor;
     };
 

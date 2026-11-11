@@ -25,7 +25,7 @@ enum class CardID {
     Archer,
     Ballista,
 
-    NO_CARDS    // Used for counting and assigning back texture card
+    NO_CARDS    // Used for counting
 };
 
 struct CardDef {

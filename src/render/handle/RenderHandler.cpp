@@ -3,9 +3,12 @@
 RenderHandler::RenderHandler() {
     surface = new Surface();
     background = new ComplexShape();
-    highlight = new ComplexShape();
     turn_button = new ComplexShape();
     turn_timer = new ComplexShape();
+
+    highlight = new ComplexShape();
+    highlight_hero = new ComplexShape();
+    highlight_table = new ComplexShape();
 
     Heart = new ComplexShape();
     Attack = new ComplexShape();
@@ -14,14 +17,20 @@ RenderHandler::RenderHandler() {
     Heart_shape = new ComplexShape();
     Attack_shape = new ComplexShape();
     Mana_shape = new ComplexShape();
+
+    arrow_head = new ComplexShape();
+    arrow_shaft = new ComplexShape();
 }
 
 RenderHandler::~RenderHandler() {
     delete surface;
     delete background;
-    delete highlight;
     delete turn_button;
     delete turn_timer;
+
+    delete highlight;
+    delete highlight_hero;
+    delete highlight_table;
 
     delete Heart;
     delete Attack;
@@ -30,6 +39,9 @@ RenderHandler::~RenderHandler() {
     delete Heart_shape;
     delete Attack_shape;
     delete Mana_shape;
+
+    delete arrow_head;
+    delete arrow_shaft;
 }
 
 // TODO: Add surface an UI support
@@ -156,6 +168,20 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
     // Build Card highlight Texture
     highlight = card_shapes::build_highlight(resolution);
 
+    Mesh *hero_h = object2d::CreateRectangle(
+            "Hero highlight", glm::vec2(0, 0),
+            get_hero1().w, get_hero1().h,
+            color::GOLD,
+            false);
+    highlight_hero->add_mesh(hero_h);
+
+    Mesh *table_h = object2d::CreateRectangle(
+            "Table highlight", glm::vec2(0, 0),
+            get_field_rect().w, (float)resolution.y / 2 - (get_field_rect().h / 2 + 2 * line_width),
+            color::GOLD,
+            false);
+    highlight_table->add_mesh(table_h);
+
     auto rect = get_turn_button_rect();
 
     // Build Turn End Button texture
@@ -180,6 +206,21 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
             true);
     turn_timer->add_mesh(turn_rect);
     turn_timer->move_at(rect.get_pos());
+
+    // Create the arrow textures
+    Mesh *shaft = object2d::CreateRectangle(
+            "arrow_shaft", glm::vec2(0, -0.5f),
+            1.0f, 1.0f,
+            color::RED,
+            true);
+    arrow_shaft->add_mesh(shaft);
+
+    Mesh *head = object2d::CreateTriangle(
+            "arrow_head",
+            { glm::vec2(0, -0.5f), glm::vec2(0, 0.5f), glm::vec2(1, 0) },
+            color::RED,
+            true);
+    arrow_head->add_mesh(head);
 }
 
 void RenderHandler::update_turn_timer(float ratio) {
@@ -221,6 +262,26 @@ collision2d::Rectangle RenderHandler::get_turn_button_rect() {
     float y = (float)resolution.y / 2 - CardSY / 16;
 
     return collision2d::Rectangle(x, y, CardSX, CardSY / 8);
+}
+
+collision2d::Rectangle RenderHandler::get_hero1() {
+    float x = ((float)resolution.x + fieldSX) / 2;
+    float y = (float)resolution.y / 2 - fieldSY - 4 * line_width;
+
+    float w = (float)resolution.x * hero_shapes::SX_RATIO;
+    float h = (float)resolution.y * hero_shapes::SY_RATIO;
+
+    return collision2d::Rectangle(x, y, w, h);
+}
+
+collision2d::Rectangle RenderHandler::get_hero2() {
+    float x = ((float)resolution.x + fieldSX) / 2;
+    float y = (float)resolution.y / 2 - 4 * line_width;
+
+    float w = (float)resolution.x * hero_shapes::SX_RATIO;
+    float h = (float)resolution.y * hero_shapes::SY_RATIO;
+
+    return collision2d::Rectangle(x, y, w, h);
 }
 
 int RenderHandler::get_index_card() {
@@ -272,7 +333,7 @@ void RenderHandler::get_players(Player *player1, Player *player2) {
     this->player2 = player2;
 }
 
-void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
+void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *current_player) {
     // Clear the items before adding shapes
     items.clear();
 
@@ -284,6 +345,49 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
 
     // Player 1
     {
+        // Draw highlight on table side
+        if (current_player == player1) {
+            highlight_table->move_at(glm::vec2((float)resolution.x / 2 - fieldSX / 2, 0));
+            items.push_back({ highlight_table, 100 });
+        }
+
+        // Draw hero
+        {
+            auto hero = player1->get_hero();
+            auto hero_shape = hero->get_shape();
+
+            hero_shape->move_at(get_hero1().get_pos());
+            items.push_back({ hero_shape, 4 });
+
+            glm::mat3 hero_m = hero_shape->group_matrix();
+
+            int hp = hero->get_hp();
+            int overlap_hp = 10;
+            for (int i = 0; i < hp; i++) {
+                int y_add = (i / overlap_hp) * heart_size + heart_size / 2;
+                int x_add = (i % overlap_hp) * heart_size + heart_size / 2;
+
+                glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, y_add);
+                items.push_back({ Heart, 2, trans });
+            }
+
+            int max_hp = hero->get_max_hp();
+            for (int i = hp; i < max_hp; i++) {
+                int y_add = (i / overlap_hp) * heart_size + heart_size / 2;
+                int x_add = (i % overlap_hp) * heart_size + heart_size / 2;
+
+                glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, y_add);
+                items.push_back({ Heart_shape, 2, trans });
+            }
+
+            // Draw highlight
+            // Comparing addresses like this feels kinda bad
+            // if (current_player == player1) {
+            //     highlight_hero->move_at(get_hero1().get_pos());
+            //     items.push_back({ highlight_hero, 3 });
+            // }
+        }
+
         // Draw 1, 2 or 3 cards where the pile is
         size_t plr1_pile_size = player1->get_pile().size();
         for (int i = 0; i < 3; i++) {
@@ -297,6 +401,12 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
                         get_draw1_rect(i).x, get_draw1_rect(i).y
                     )
                 });
+            }
+        }
+
+        if (current_player == player1) {
+            if (plr1_pile_size > 0 && player1->get_to_take() > 0) {
+                items.push_back({ highlight, 9, transform2d::Translate(get_draw1_rect(0).x, get_draw1_rect(0).y) });
             }
         }
 
@@ -439,18 +549,45 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
 
     // Player 2
     {
+        // Draw hero
+        {
+            auto hero = player2->get_hero();
+            auto hero_shape = hero->get_shape();
+
+            hero_shape->move_at(get_hero2().get_pos());
+            items.push_back({ hero_shape, 4 });
+
+            glm::mat3 hero_m = hero_shape->group_matrix();
+
+            int hp = hero->get_hp();
+            int overlap_hp = 10;
+            for (int i = 0; i < hp; i++) {
+                int y_add = (i / overlap_hp) * heart_size + heart_size / 2;
+                int x_add = (i % overlap_hp) * heart_size + heart_size / 2;
+
+                glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, y_add + 0);
+                items.push_back({ Heart, 3, trans });
+            }
+
+            int max_hp = hero->get_max_hp();
+            for (int i = hp; i < max_hp; i++) {
+                int y_add = (i / overlap_hp) * heart_size + heart_size / 2;
+                int x_add = (i % overlap_hp) * heart_size + heart_size / 2;
+
+                glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, y_add);
+                items.push_back({ Heart_shape, 3, trans });
+            }
+        }
+
         // Draw 1, 2 or 3 cards where the pile is
         size_t plr2_pile_size = player2->get_pile().size();
+
         for (int i = 0; i < 3; i++) {
+            auto trans = transform2d::Translate(
+                (float)resolution.x / 2 - fieldSX / 2 - (float)resolution.x * card_shapes::SX_RATIO * (1.5 + 0.2 * i),
+                (float)resolution.y / 2 + (float)resolution.y * card_shapes::SY_RATIO / 8);
             if (plr2_pile_size >= 1 + i) {
-                items.push_back({
-                    BackShape,
-                    10 + i,
-                    transform2d::Translate(
-                        (float)resolution.x / 2 - fieldSX / 2 - (float)resolution.x * card_shapes::SX_RATIO * (1.5 + 0.2 * i),
-                        (float)resolution.y / 2 + (float)resolution.y * card_shapes::SY_RATIO / 8
-                    )
-                });
+                items.push_back({ BackShape, 10 + i, trans });
             }
         }
 
@@ -466,6 +603,56 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
             // c->get_shape()->move_at(glm::vec2(x, y));
 
             items.push_back({ BackShape, 10, transform2d::Translate(x, y) });
+
+            i++;
+        }
+
+        // Draw player field
+        i = 0;
+
+        float CardSX = (float)resolution.x * card_shapes::SX_RATIO;
+        float CardSY = (float)resolution.y * card_shapes::SY_RATIO;
+
+        auto field2 = player2->get_field()->get_units();
+        auto size_f2 = field2.size();
+        for (Unit *unit : field2) {
+            float total = size_f2 * CardSX + (size_f2 - 1) * GAP;
+            float x = ((float)resolution.x - total) / 2 + i * (CardSX + GAP);
+            float y = (float)resolution.y / 2 + (fieldSY / 2) - (CardSY / 2);
+
+            unit->get_shape()->move_at(glm::vec2(x, y));
+            unit->get_shape()->scale_at(glm::vec2(1, 1));
+
+            items.push_back({ unit->get_shape(), 50});
+
+            if (unit->can_be_used()) {
+                items.push_back({ highlight, 40, transform2d::Translate(x, y) });
+            }
+
+            // Draw health points
+            int hp = unit->get_hp();
+            int overlap_hp = 5;
+            for (int i = 0; i < hp; i++) {
+                int y_add = i % overlap_hp * heart_size;
+                int x_add = (i / overlap_hp) * heart_size;
+                items.push_back({ Heart, 9 + i, transform2d::Translate(x + CardSX - x_add, y + y_add) });
+            }
+
+            int max_hp = unit->get_max_hp();
+            for (int i = hp; i < max_hp; i++) {
+                int y_add = i % overlap_hp * heart_size;
+                int x_add = (i / overlap_hp) * heart_size;
+                items.push_back({ Heart_shape, 9 + i, transform2d::Translate(x + CardSX - x_add, y + y_add) });
+            }
+
+            // Draw attack points
+            int attack = unit->get_damage();
+            int overlap_attack = 7;
+            for (int i = 0; i < attack; i++) {
+                int y_add = i % overlap_attack * sword_size / 2;
+                int x_add = (i / overlap_attack) * sword_size / 1.5;
+                items.push_back({ Attack, 9 + i, transform2d::Translate(x + x_add, y + y_add) });
+            }
 
             i++;
         }
@@ -489,8 +676,29 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items) {
             items.push_back({ Mana_shape, 9 + i, trans });
         }
     }
+}
 
-    // Sort the items based on their layer
-    std::sort(items.begin(), items.end(),
-            [](const RenderItem &a, const RenderItem &b) { return a.layer < b.layer; });
+void RenderHandler::add_arrow_to_render(std::vector<RenderItem> &items, glm::vec2 start, glm::vec2 end) {
+    const float thickness = 10.0f;
+    const float head_width = 36.0f;
+    const float head_len_max = 40.0f;
+
+    glm::vec2 direction = end - start;
+    float len = glm::length(direction);
+
+    if (len < 1.0f) {
+        return;
+    }
+
+    float head_len = std::min(head_len_max, len);
+    float shaft_len = len - head_len;
+
+    glm::mat3 base = transform2d::Translate(start.x, start.y) *
+                    transform2d::Rotate(atan2(direction.y, direction.x));
+
+    if (shaft_len > 0.0f) {
+        items.push_back({ arrow_shaft, 1, base * transform2d::Scale(shaft_len, thickness) });
+    }
+
+    items.push_back({ arrow_head, 1, base * transform2d::Translate(shaft_len, 0) * transform2d::Scale(head_len, head_width) });
 }

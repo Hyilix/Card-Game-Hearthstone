@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "components/simple_scene.h"
+#include "glm/detail/compute_vector_relational.hpp"
 #include "object2d/collision2d/collision2d.h"
 #include "utils/glm_utils.h"
 #include "utils/gl_utils.h"
@@ -15,6 +16,7 @@
 #include "cards/card_def.h"
 #include "object2d/complex_shape/ComplexShape.h"
 #include "cards/CardShapes.h"
+#include "heroes/HeroShapes.h"
 
 #include "transform2D.h"
 
@@ -42,6 +44,8 @@ class RenderHandler {
         collision2d::Rectangle get_field_rect();
         collision2d::Rectangle get_draw1_rect(int index = 0);
         collision2d::Rectangle get_turn_button_rect();
+        collision2d::Rectangle get_hero1();
+        collision2d::Rectangle get_hero2();
         int get_index_card();
         int get_ally_index();
         int get_enemy_index();
@@ -57,15 +61,16 @@ class RenderHandler {
         void get_players(Player *player1, Player *player2);
 
         // "items" will fill with stuff to draw
-        void build_draw_list(std::vector<RenderItem> &items);
+        void build_draw_list(std::vector<RenderItem> &items, Player *current_player);
+        void add_arrow_to_render(std::vector<RenderItem> &items, glm::vec2 start, glm::vec2 end);
 
     private:
-        float sword_size = 50.0f;
-        float heart_size = 40.0f;
-        float mana_size = 20.0f;
+        const float sword_size = 50.0f;
+        const float heart_size = 40.0f;
+        const float mana_size = 20.0f;
 
-        float hover_scale_factor = 1.05;
-        float selected_scale_factor = 1.3;
+        const float hover_scale_factor = 1.05;
+        const float selected_scale_factor = 1.3;
 
         float turn_buttonSX;
         float turn_buttonSY;
@@ -75,9 +80,13 @@ class RenderHandler {
         // Misc
         ComplexShape *background = nullptr;
         ComplexShape *BackShape = nullptr;
-        ComplexShape *highlight = nullptr;
         ComplexShape *turn_button = nullptr;
         ComplexShape *turn_timer = nullptr;
+
+        // Hightlight
+        ComplexShape *highlight = nullptr;
+        ComplexShape *highlight_hero = nullptr;
+        ComplexShape *highlight_table = nullptr;
 
         // Card stats
         ComplexShape *Heart = nullptr;
@@ -86,6 +95,10 @@ class RenderHandler {
         ComplexShape *Attack_shape = nullptr;
         ComplexShape *Mana = nullptr;
         ComplexShape *Mana_shape = nullptr;
+
+        // Arrow pointer
+        ComplexShape *arrow_head = nullptr;
+        ComplexShape *arrow_shaft = nullptr;
 
         Player *player1 = nullptr;
         Player *player2 = nullptr;
@@ -97,6 +110,7 @@ class RenderHandler {
         float fieldSX;
         float fieldSY;
 
+        // Sucks that I have state information in the render handler
         int selected_card = -1;
         int selected_unit_ally = -1;
         int selected_unit_enemy = -1;

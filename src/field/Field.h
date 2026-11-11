@@ -16,6 +16,10 @@ class Field {
 
         std::vector<Unit *> get_units();
         void add_unit(Unit *unit);
+        bool has_tank();
+
+        std::vector<Unit *> get_legal_targets();
+        std::vector<Unit *> get_ready_units();
 
     private:
         std::vector<Unit *> units;

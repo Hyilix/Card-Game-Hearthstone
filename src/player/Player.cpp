@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "glm/fwd.hpp"
+#include <vector>
 
 Player::Player() {
     mana_max = 1;
@@ -7,7 +8,6 @@ Player::Player() {
 
     cards_to_take = 0;
 
-    hero = new Hero();
     field = new Field();
 }
 
@@ -27,6 +27,14 @@ Player::~Player() {
 
 Field *Player::get_field() {
     return field;
+}
+
+Hero *Player::get_hero() {
+    return hero;
+}
+
+void Player::assign_hero(Hero *hero) {
+    this->hero = hero;
 }
 
 void Player::add_mana(glm::uint8_t amount) {
@@ -64,10 +72,12 @@ Card *Player::remove_card(int index) {
 }
 
 void Player::add_to_field(int index, bool _damaged) {
+    printf("Attempt to add to field\n");
     if (field->get_units().size() < MAX_DECK_SIZE) {
         glm::uint8_t mana_cost = deck[index]->get_mana_cost();
 
         if (mana < mana_cost) {
+            printf("Not enough mana\n");
             return;
         }
         mana -= mana_cost;
@@ -81,12 +91,19 @@ void Player::add_to_field(int index, bool _damaged) {
         }
 
         field->add_unit(unit);
+        printf("Done\n");
     }
 }
 
 void Player::activate_units() {
     for (Unit *u : field->get_units()) {
         u->activate();
+    }
+}
+
+void Player::refresh_silence_all() {
+    for (Unit *u : field->get_units()) {
+        u->silence(false);
     }
 }
 
@@ -114,6 +131,10 @@ void Player::set_to_take(int val) {
     cards_to_take = val;
 }
 
+int Player::get_to_take() {
+    return cards_to_take;
+}
+
 void Player::take_new_card(bool force) {
     if (!pile.empty() && deck.size() < MAX_DECK_SIZE && (cards_to_take >= 1 || force)) {
         deck.push_back(pile.top());
@@ -123,4 +144,30 @@ void Player::take_new_card(bool force) {
             cards_to_take--;
         }
     }
+}
+
+bool Player::combat(Player *other, Unit *my_unit, Unit *other_unit) {
+    if (my_unit->can_be_used()) {
+        // has_tank() takes into account if the unit is silenced or not
+        if ((other->get_field()->has_tank() && other_unit->is_tank()) || !other->get_field()->has_tank()) {
+            my_unit->combat(other_unit);
+            return true;
+        }
+    }
+    return false;
+}
+
+std::vector<Unit *> Player::get_ready_units() {
+    return field->get_ready_units();
+}
+
+std::vector<Unit *> Player::get_legal_targets() {
+    std::vector<Unit *> targets = field->get_legal_targets();
+    bool tank_present = field->has_tank();
+
+    if (!tank_present) {
+        targets.push_back(hero);
+    }
+
+    return targets;
 }

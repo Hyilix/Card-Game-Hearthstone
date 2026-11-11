@@ -23,6 +23,8 @@ class Card {
         bool is_face_up();
         void reveal_face(bool reveal = true);
 
+        int card_value();
+
     private:
         const CardDef *def;
         ComplexShape *shape;

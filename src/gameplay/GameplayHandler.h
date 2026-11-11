@@ -1,12 +1,17 @@
 #pragma once
 
 #include "player/Player.h"
+#include "heroes/Hero.h"
 #include "cards/card_def.h"
+#include "heroes/hero_def.h"
 #include "cards/CardShapes.h"
+#include "heroes/HeroShapes.h"
+#include "heroes/HeroRegistry.h"
+#include "ai/ai.h"
 
 class GameplayHandler {
     public:
-        static constexpr float TURN_DURATION = 20.0f;
+        static constexpr float TURN_DURATION = 10.0f;
 
         GameplayHandler();
         ~GameplayHandler();
@@ -17,6 +22,8 @@ class GameplayHandler {
 
         void update(int deltaTimeSeconds);
 
+        // Kinda bad that I need texture generation here
+        Hero *generate_random_hero(glm::ivec2 resolution);
         std::vector<Card *> generate_random_pile(glm::ivec2 resolution);
         void assign_pile_to_players(glm::ivec2 resolution);
 
@@ -32,10 +39,14 @@ class GameplayHandler {
         float get_time();
 
         void advance_turn();
+        AI *get_ai();
+        void update_ai(float dt);
 
     private:
         Player *player1 = nullptr;
         Player *player2 = nullptr;
+
+        AI *ai = nullptr;
 
         float current_timer = 0.0f;
 
@@ -46,4 +57,6 @@ class GameplayHandler {
         bool plr1_first = false;
 
         int starting_card_count = 5;
+
+        bool ai_can_finish();
 };

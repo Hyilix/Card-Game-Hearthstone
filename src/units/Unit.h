@@ -9,14 +9,15 @@
 class Unit {
     public:
         Unit();
-        Unit(const CardDef &def, ComplexShape *texture);
-        ~Unit();
+        Unit(const CardDef *def, ComplexShape *texture);
+        virtual ~Unit();
 
         ComplexShape *get_shape();
         int get_hp();
         int get_max_hp();
         int get_shield();
         int get_damage();
+        // const CardDef *get_def();
 
         int take_damage(int amount, bool ignore_shield = false);
         int deal_damage(Unit *other, int amount, bool ignore_shield = false);
@@ -24,17 +25,44 @@ class Unit {
         void heal_shield(int amount);
 
         bool is_dead();
+
+        bool is_tank();
+        bool is_lifesteal();
+        bool is_silence();
+        bool is_charge();
+
+        bool is_tank_active();
+        bool is_lifesteal_active();
+        bool is_silence_active();
+        bool is_charge_active();
+
         bool can_be_used();
+        bool has_been_silenced();
 
         void activate(bool val = true);
 
-    private:
+        void combat(Unit *other);
+        void silence(bool val = true);
+
+        int unit_value();
+        virtual bool is_hero();
+
+    protected:
         int max_hp;
         int hp;
         int shield;
         int damage;
 
-        bool can_use;
+        bool is_silenced = false;
+
+        bool tank_ab = false;
+        bool lifesteal_ab = false;
+        bool charge_ab = false;
+        bool silence_ab = false;
 
         ComplexShape *shape;
+
+    private:
+        const CardDef *def;
+        bool can_use;
 };

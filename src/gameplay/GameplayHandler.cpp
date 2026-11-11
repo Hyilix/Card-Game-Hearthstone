@@ -1,8 +1,11 @@
 #include "GameplayHandler.h"
+#include "ai/ai.h"
+#include "player/Player.h"
 
 GameplayHandler::GameplayHandler() {
     player1 = new Player();
     player2 = new Player();
+    ai = new AI();
 
     turn = 0;
 }
@@ -10,6 +13,8 @@ GameplayHandler::GameplayHandler() {
 GameplayHandler::~GameplayHandler() {
     delete player1;
     delete player2;
+
+    delete ai;
 }
 
 unsigned int GameplayHandler::get_turn() {
@@ -26,6 +31,11 @@ Player *GameplayHandler::get_player2() {
 
 void GameplayHandler::update(int deltaTimeSeconds) {
 
+}
+
+Hero *GameplayHandler::generate_random_hero(glm::ivec2 resolution) {
+    HeroID id = (HeroID)(rand() % (int)HeroID::NO_HEROES);
+    return new Hero(heroes::get(id), hero_shapes::build(resolution, id));
 }
 
 std::vector<Card *> GameplayHandler::generate_random_pile(glm::ivec2 resolution) {
@@ -46,6 +56,9 @@ void GameplayHandler::assign_pile_to_players(glm::ivec2 resolution) {
 
     player1->assign_pile(pile1);
     player2->assign_pile(pile2);
+
+    player1->assign_hero(generate_random_hero(resolution));
+    player2->assign_hero(generate_random_hero(resolution));
 
     for (auto c : pile1) {
         delete c;
@@ -68,7 +81,7 @@ Player *GameplayHandler::opposite_player_turn() {
 }
 
 bool GameplayHandler::is_player1_turn() {
-    return !(turn & 0);
+    return !(turn % 2);
 }
 
 bool GameplayHandler::is_player2_turn() {
@@ -102,8 +115,107 @@ void GameplayHandler::advance_turn() {
     current_player_turn()->activate_units();
 
     // Skip player2 turn for now
-    if (is_player2_turn()) {
-        advance_turn();
-    }
+    // if (is_player2_turn()) {
+    //     advance_turn();
+    // }
 }
 
+AI *GameplayHandler::get_ai() {
+    return ai;
+}
+
+void GameplayHandler::update_ai(float dt) {
+    ai->add_timer(-dt);
+
+    if (ai->get_timer() > 0) {
+        return;
+    }
+
+    AIState state = ai->current_action();
+
+    int card_index;
+    Unit *unit_to_play;
+    std::vector<Unit *> legal_targets;
+
+    Unit *unit_to_attack = nullptr;
+    int best_score = -100000;
+    int temp_score = -1;
+
+    switch (state) {
+        case AIState::DrawCard:
+            // Attempt to take new card
+            if (player2->get_to_take() > 0 && player2->get_hand().size() < Player::MAX_DECK_SIZE) {
+                player2->take_new_card();
+            }
+
+            // Prepare all cards to play
+            ai->set_cards_to_play(ai->choose_cards_to_play(
+                player2->get_hand(),
+                player2->get_mana(),
+                Player::MAX_DECK_SIZE - player2->get_field()->get_units().size()
+            ));
+            break;
+
+        case AIState::PlayDeck:
+            card_index = ai->get_next_card_to_play();
+            if (card_index != -1) {
+                player2->add_to_field(card_index);
+            }
+            break;
+
+        case AIState::PlanAttack:
+            ai->can_kill_hero = ai_can_finish();
+            ai->set_units_to_play(player2->get_ready_units());
+            break;
+
+        case AIState::Attack:
+            unit_to_play = ai->get_next_unit_to_play();
+
+            // No unit available to play
+            if (unit_to_play == nullptr) {
+                break;
+            }
+
+            // Attack the enemy hero straight up
+            if (ai->can_kill_hero) {
+                unit_to_play->combat(player1->get_hero());
+                break;
+            }
+
+            // Get which target to attack with current unit
+            legal_targets = player1->get_legal_targets();
+            for (Unit *target : legal_targets) {
+                temp_score = ai->score_attack(unit_to_play, target, target->is_hero());
+                if (best_score < temp_score) {
+                    best_score = temp_score;
+                    unit_to_attack = target;
+                }
+            }
+
+            // unit_to_attack should not be nullptr if there is a best_score > 0
+            if (best_score > 0) {
+                unit_to_play->combat(unit_to_attack);
+            }
+
+            break;
+
+        case AIState::Done:
+            advance_turn();
+            break;
+
+        default:
+            printf("Hey, how'd I get here?\n");
+    }
+
+    ai->next_action();
+    ai->reset_timer();
+}
+
+bool GameplayHandler::ai_can_finish() {
+    int total = 0;
+    for (Unit *u : player2->get_ready_units()) {
+        total += u->get_damage();
+    }
+
+    return (!player1->get_field()->has_tank() && total >= player1->get_hero()->get_hp());
+}
