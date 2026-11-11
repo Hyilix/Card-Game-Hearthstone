@@ -45,6 +45,7 @@ class Player {
 
         void take_new_card(bool force = false);
         bool combat(Player *other, Unit *my_unit, Unit *other_unit);
+        void check_dead_units();
 
     private:
         glm::uint8_t mana_max;

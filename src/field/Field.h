@@ -21,6 +21,8 @@ class Field {
         std::vector<Unit *> get_legal_targets();
         std::vector<Unit *> get_ready_units();
 
+        void check_dead_units();
+
     private:
         std::vector<Unit *> units;
 };

@@ -143,6 +143,7 @@ void GameplayHandler::update_ai(float dt) {
 
     switch (state) {
         case AIState::DrawCard:
+            printf("DrawCard\n");
             // Attempt to take new card
             if (player2->get_to_take() > 0 && player2->get_hand().size() < Player::MAX_DECK_SIZE) {
                 player2->take_new_card();
@@ -157,6 +158,7 @@ void GameplayHandler::update_ai(float dt) {
             break;
 
         case AIState::PlayDeck:
+            printf("PlayDeck\n");
             card_index = ai->get_next_card_to_play();
             if (card_index != -1) {
                 player2->add_to_field(card_index);
@@ -164,11 +166,13 @@ void GameplayHandler::update_ai(float dt) {
             break;
 
         case AIState::PlanAttack:
+            printf("PlanAttack\n");
             ai->can_kill_hero = ai_can_finish();
             ai->set_units_to_play(player2->get_ready_units());
             break;
 
         case AIState::Attack:
+            printf("Attack\n");
             unit_to_play = ai->get_next_unit_to_play();
 
             // No unit available to play
@@ -193,13 +197,16 @@ void GameplayHandler::update_ai(float dt) {
             }
 
             // unit_to_attack should not be nullptr if there is a best_score > 0
-            if (best_score > 0) {
+            if (best_score > 0 && unit_to_attack != nullptr) {
                 unit_to_play->combat(unit_to_attack);
+                player1->check_dead_units();
+                player2->check_dead_units();
             }
 
             break;
 
         case AIState::Done:
+            printf("AdvanceTurn\n");
             advance_turn();
             break;
 

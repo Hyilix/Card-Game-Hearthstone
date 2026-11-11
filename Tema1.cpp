@@ -156,6 +156,8 @@ void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
 
                 // Clash between cards (player side)
                 bool combat_result = player1->combat(player2, unit, enemy);
+                player1->check_dead_units();
+                player2->check_dead_units();
             }
         }
 

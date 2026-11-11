@@ -52,27 +52,21 @@ void Player::assign_pile(std::vector<Card *> pile) {
 }
 
 Card *Player::remove_card(int index) {
-    // size_t i = 0;
-    // for (Card *c : deck) {
-    //     std::cout << "Before index: " << i << " name: " << c->get_def()->name << std::endl;
-    //     i++;
-    // }
-
     Card *card = deck[index];
 
     deck.erase(deck.begin() + index);
-
-    // i = 0;
-    // for (Card *c : deck) {
-    //     std::cout << "After index: " << i << " name: " << c->get_def()->name << std::endl;
-    //     i++;
-    // }
 
     return card;
 }
 
 void Player::add_to_field(int index, bool _damaged) {
-    printf("Attempt to add to field\n");
+    printf("Attempt to add to field index: %d\n", index);
+    printf("Deck size = %d\n", deck.size());
+
+    if (index >= deck.size()) {
+        index = deck.size() - 1;
+    }
+
     if (field->get_units().size() < MAX_DECK_SIZE) {
         glm::uint8_t mana_cost = deck[index]->get_mana_cost();
 
@@ -170,4 +164,8 @@ std::vector<Unit *> Player::get_legal_targets() {
     }
 
     return targets;
+}
+
+void Player::check_dead_units() {
+    field->check_dead_units();
 }

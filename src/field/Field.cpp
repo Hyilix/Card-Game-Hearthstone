@@ -31,8 +31,10 @@ std::vector<Unit *> Field::get_ready_units() {
     std::vector<Unit *> ready_units;
 
     for (Unit *u : units) {
-        if (u->can_be_used()) {
-            ready_units.push_back(u);
+        if (!u->is_dead()) {
+            if (u->can_be_used()) {
+                ready_units.push_back(u);
+            }
         }
     }
 
@@ -45,12 +47,23 @@ std::vector<Unit *> Field::get_legal_targets() {
     bool tank_present = has_tank();
 
     for (Unit *u : units) {
-        if (tank_present && u->is_tank_active()) {
-            ready_units.push_back(u);
-        } else if (!tank_present) {
-            ready_units.push_back(u);
+        if (!u->is_dead()) {
+            if (tank_present && u->is_tank_active()) {
+                ready_units.push_back(u);
+            } else if (!tank_present) {
+                ready_units.push_back(u);
+            }
         }
     }
 
     return ready_units;
+}
+
+void Field::check_dead_units() {
+    for (size_t i = units.size(); i-- > 0; ) {
+        if (units[i]->is_dead()) {
+            delete units[i];
+            units.erase(units.begin() + i);
+        }
+    }
 }
