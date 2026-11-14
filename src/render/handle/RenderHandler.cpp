@@ -1,4 +1,5 @@
 #include "RenderHandler.h"
+#include "transform2D.h"
 #include "tween_system/shape_anim.h"
 
 RenderHandler::RenderHandler() {
@@ -334,8 +335,24 @@ void RenderHandler::assign_enemy_unit(int index) {
     selected_unit_enemy = index;
 }
 
+void RenderHandler::assign_ally_hov_unit(int index) {
+    selected_unit_hov_ally = index;
+}
+
+void RenderHandler::assign_enemy_hov_unit(int index) {
+    selected_unit_hov_enemy = index;
+}
+
 void RenderHandler::assign_ally_ready(bool val) {
     is_unit_ready = val;
+}
+
+void RenderHandler::assign_aiming(bool val) {
+    aiming = val;
+}
+
+void RenderHandler::assign_aiming_from(int val) {
+    aiming_from = val;
 }
 
 void RenderHandler::get_players(Player *player1, Player *player2) {
@@ -501,15 +518,36 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
 
             glm::vec2 center(x + CardSX / 2, y + CardSY / 2);
             glm::mat3 am = shape_anim::anim_matrix(unit->get_shapeanim(), center);
-            int boost = unit->get_shapeanim().active ? -30 : 0;
+            int boost = unit->get_shapeanim().active ? ((is_player1_turn) ? -500 : -300) : 0;
 
             unit->get_shape()->move_at(glm::vec2(x, y));
             unit->get_shape()->scale_at(glm::vec2(1, 1));
 
+            int layer_change = 0;
+
+            if (((aiming && i == aiming_from) || i == selected_unit_hov_ally) && unit->can_be_used()) {
+                layer_change = -900;
+                if (aiming == false) {
+                    unit->get_shape()->scale_at(glm::vec2(hover_scale_factor, hover_scale_factor));
+                    unit->get_shape()->move_by(glm::vec2(CardSX * (1 - hover_scale_factor) / 2, CardSY * (1 - hover_scale_factor) / 2));
+                } else if (i == aiming_from) {
+                    unit->get_shape()->scale_at(glm::vec2(unit_scale_factor, unit_scale_factor));
+                    unit->get_shape()->move_by(glm::vec2(CardSX * (1 - unit_scale_factor) / 2, CardSY * (1 - unit_scale_factor) / 2));
+                }
+            } else {
+                unit->get_shape()->scale_at(glm::vec2(1, 1));
+            }
+
+            unit->get_shape()->flash(unit->get_shapeanim().flash);
+            unit->get_shape()->flash_color(unit->get_shapeanim().flash_color);
+
             items.push_back({ unit->get_shape(), 50 + boost, am});
 
+            glm::mat3 card_m = unit->get_shape()->group_matrix();
+
             if (unit->can_be_used() && is_player1_turn) {
-                items.push_back({ highlight, 40 + boost, am * transform2d::Translate(x, y) });
+                auto trans = am * card_m;
+                items.push_back({ highlight, 40 + boost + layer_change, trans });
             }
 
             // Draw health points
@@ -517,15 +555,19 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
             int overlap_hp = 5;
             for (int i = 0; i < hp; i++) {
                 int y_add = i % overlap_hp * heart_size * aspect_ratio;
-                int x_add = (i / overlap_hp) * heart_size * aspect_ratio;
-                items.push_back({ Heart, 9 + i + boost, am * transform2d::Translate(x + CardSX - x_add, y + y_add) });
+                int x_add = (i / overlap_hp) * heart_size * aspect_ratio + CardSX;
+
+                auto trans = am * card_m * transform2d::Translate(x_add, y_add);
+                items.push_back({ Heart, 9 + i + boost + layer_change, trans });
             }
 
             int max_hp = unit->get_max_hp();
             for (int i = hp; i < max_hp; i++) {
                 int y_add = i % overlap_hp * heart_size * aspect_ratio;
-                int x_add = (i / overlap_hp) * heart_size * aspect_ratio;
-                items.push_back({ Heart_shape, 9 + i + boost, am * transform2d::Translate(x + CardSX - x_add, y + y_add) });
+                int x_add = (i / overlap_hp) * heart_size * aspect_ratio + CardSX;
+
+                auto trans = am * card_m * transform2d::Translate(x_add, y_add);
+                items.push_back({ Heart_shape, 9 + i + boost + layer_change, trans });
             }
 
             // Draw attack points
@@ -534,7 +576,9 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
             for (int i = 0; i < attack; i++) {
                 int y_add = i % overlap_attack * sword_size * aspect_ratio / 2;
                 int x_add = (i / overlap_attack) * sword_size * aspect_ratio / 1.5;
-                items.push_back({ Attack, 9 + i + boost, am * transform2d::Translate(x + x_add, y + y_add) });
+
+                auto trans = am * card_m * transform2d::Translate(x_add, y_add);
+                items.push_back({ Attack, 9 + i + boost + layer_change, trans });
             }
 
             i++;
@@ -644,10 +688,13 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
 
             glm::vec2 center(x + CardSX / 2, y + CardSY / 2);
             glm::mat3 am = shape_anim::anim_matrix(unit->get_shapeanim(), center);
-            int boost = unit->get_shapeanim().active ? -30 : 0;
+            int boost = unit->get_shapeanim().active ? ((!is_player1_turn) ? -500 : -300) : 0;
 
             unit->get_shape()->move_at(glm::vec2(x, y));
             unit->get_shape()->scale_at(glm::vec2(1, 1));
+
+            unit->get_shape()->flash(unit->get_shapeanim().flash);
+            unit->get_shape()->flash_color(unit->get_shapeanim().flash_color);
 
             items.push_back({ unit->get_shape(), 50 + boost, am});
 
@@ -723,8 +770,8 @@ void RenderHandler::add_arrow_to_render(std::vector<RenderItem> &items, glm::vec
                     transform2d::Rotate(atan2(direction.y, direction.x));
 
     if (shaft_len > 0.0f) {
-        items.push_back({ arrow_shaft, 1, base * transform2d::Scale(shaft_len, thickness) });
+        items.push_back({ arrow_shaft, -100000, base * transform2d::Scale(shaft_len, thickness) });
     }
 
-    items.push_back({ arrow_head, 1, base * transform2d::Translate(shaft_len, 0) * transform2d::Scale(head_len, head_width) });
+    items.push_back({ arrow_head, -100000, base * transform2d::Translate(shaft_len, 0) * transform2d::Scale(head_len, head_width) });
 }

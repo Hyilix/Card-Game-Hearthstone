@@ -61,7 +61,6 @@ Card *Player::remove_card(int index) {
 
 void Player::add_to_field(int index, bool _damaged) {
     printf("Attempt to add to field index: %d\n", index);
-    printf("Deck size = %d\n", deck.size());
 
     if (index >= deck.size()) {
         index = deck.size() - 1;

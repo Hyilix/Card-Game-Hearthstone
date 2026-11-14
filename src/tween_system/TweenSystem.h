@@ -4,18 +4,37 @@
 #include <algorithm>
 #include <functional>
 
+enum class Ease {
+    Linear,
+    OutQuad,
+    InOutQuad
+};
+
+inline float apply_ease(Ease e, float t) {
+    switch (e) {
+        case Ease::OutQuad:
+            return 1.0f - (1.0f - t) * (1.0f - t);
+        case Ease::InOutQuad:
+            return t < 0.5f ? 2 * t * t : 1.0f - 2 * (1.0f - t) * (1.0f - t);
+        default:
+            return t;
+    }
+}
+
 struct Tween {
     const void *owner;
     float duration;
     float delay;
     float elapsed;
 
+    Ease ease;
+
     std::function<void(float)> apply;
     std::function<void()> on_finish;
 
-    Tween(const void *owner, float duration, float delay, float elapsed,
+    Tween(const void *owner, float duration, float delay, float elapsed, Ease ease,
             std::function<void(float)> apply, std::function<void()> on_finish) :
-        owner(owner), duration(duration), delay(delay), elapsed(elapsed),
+        owner(owner), duration(duration), delay(delay), elapsed(elapsed), ease(ease),
         apply(apply), on_finish(on_finish) {}
 };
 
@@ -26,7 +45,7 @@ class TweenSystem {
             return inst;
         }
 
-        void add(const void *owner, float duration, std::function<void(float)> apply,
+        void add(const void *owner, float duration, Ease ease, std::function<void(float)> apply,
                 std::function<void()> on_finish = nullptr, float delay = 0.0f);
 
         void update(float dt);

@@ -1,4 +1,5 @@
 #include "Unit.h"
+#include "object2d/object2d.h"
 #include "tween_system/TweenSystem.h"
 
 Unit::Unit() {
@@ -156,16 +157,16 @@ void Unit::combat(Unit *other) {
     glm::vec2 delta = (to - from);
 
     anim.active = true;
-    TweenSystem::instance().add(this, 0.3f,
+    TweenSystem::instance().add(this, 0.3f, Ease::OutQuad,
             [=](float t) {
                 anim.offset = delta * t * 0.8f;
             },
             [=]() {
                 resolve_combat(other);
-                other->shake();
-                TweenSystem::instance().add(this, 0.25f,
+                other->reciever_anims();
+                TweenSystem::instance().add(this, 0.3f, Ease::InOutQuad,
                         [=](float t) {
-                            anim.offset = delta * (1.0f - t);
+                            anim.offset = delta * 0.8f * (1.0f - t);
                         },
                         [=]() {
                             anim.active = false;
@@ -174,11 +175,44 @@ void Unit::combat(Unit *other) {
             0.05f);
 }
 
-void Unit::shake() {
+void Unit::reciever_anims() {
     anim.active = true;
-    TweenSystem::instance().add(this, 0.3f,
+    TweenSystem::instance().add(this, 0.3f, Ease::Linear,
             [=](float t) {
                 anim.rotation = sin(t) * (1.0f - t);
+                anim.scale = 1 + sin(t) * (1.0f - t);
+            },
+            [=]() {
+                TweenSystem::instance().add(this, 0.2f, Ease::Linear,
+                    [=](float t) {
+                        anim.rotation = sin(-t) * (1.0f - t);
+                        anim.scale = 1 + sin(-t) * (1.0f - t);
+                    },
+                    [=]() {
+                        anim.active = false;
+                    });
+            });
+    anim.flash = true;
+    TweenSystem::instance().add(this, 0.15f, Ease::Linear,
+            [=](float t) {},
+            [=]() {
+                anim.flash = false;
+            });
+}
+
+void Unit::handle_death() {
+    anim.active = true;
+    anim.flash = true;
+    anim.flash_color = color::BLACK;
+    TweenSystem::instance().add(this, 0.6f, Ease::Linear,
+            [=](float t) {
+                anim.rotation = t * object2d::PI_VAL * 3;
+                anim.scale = (1.0f - t) * (1.0f - t);
+            },
+            [=]() {
+                anim.active = false;
+                anim.flash = false;
+                anim.flash_color = color::RED;
             });
 }
 

@@ -24,7 +24,7 @@ bool ComplexShape::add_mesh(Mesh *mesh) {
     //     }
     // }
 
-    parts.push_back({ mesh, transform2d::Translate(corner.x, corner.y) });
+    parts.push_back({ mesh, transform2d::Translate(corner.x, corner.y), color::RED, false });
 
     return true;
 }
@@ -67,6 +67,18 @@ void ComplexShape::rotate_at(float amount) {
 
 void ComplexShape::scale_at(glm::vec2 amount) {
     scale = amount;
+}
+
+void ComplexShape::flash_color(color::Color col) {
+    for (Part &p : parts) {
+        p.flash_color = col;
+    }
+}
+
+void ComplexShape::flash(bool val) {
+    for (Part &p : parts) {
+        p.flash = val;
+    }
 }
 
 glm::vec2 ComplexShape::get_corner() {

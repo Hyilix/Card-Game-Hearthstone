@@ -44,7 +44,11 @@ class Unit {
         void activate(bool val = true);
 
         void combat(Unit *other);
-        void shake();
+
+        // Animation controls
+        void reciever_anims();
+        void handle_death();
+
         void silence(bool val = true);
 
         int unit_value();

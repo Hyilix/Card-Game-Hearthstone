@@ -9,6 +9,8 @@
 #include "render/color/Color.h"
 #include "object2d/object2d.h"
 
+#include "tween_system/TweenSystem.h"
+
 class Field {
     public:
         Field();

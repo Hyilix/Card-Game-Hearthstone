@@ -62,8 +62,14 @@ std::vector<Unit *> Field::get_legal_targets() {
 void Field::check_dead_units() {
     for (size_t i = units.size(); i-- > 0; ) {
         if (units[i]->is_dead()) {
-            delete units[i];
-            units.erase(units.begin() + i);
+            units[i]->handle_death();
+
+            TweenSystem::instance().add(this, 0.3f, Ease::Linear,
+                [=](float t) {},
+                [=]() {
+                    delete units[i];
+                    units.erase(units.begin() + i);
+                });
         }
     }
 }

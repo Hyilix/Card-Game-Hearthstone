@@ -16,6 +16,10 @@ class ComplexShape {
         struct Part {
             Mesh *mesh;
             glm::mat3 local; // Local transform of the part
+
+            // For coloring
+            color::Color flash_color;
+            bool flash;
         };
 
         const std::vector<Part> &get_parts() const;
@@ -32,6 +36,9 @@ class ComplexShape {
         void move_at(glm::vec2 amount);
         void rotate_at(float amount);
         void scale_at(glm::vec2 amount);
+
+        void flash_color(color::Color col);
+        void flash(bool val);
 
         glm::vec2 get_corner();
 

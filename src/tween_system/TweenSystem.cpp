@@ -3,11 +3,12 @@
 void TweenSystem::add(
     const void *owner,
     float duration,
+    Ease ease,
     std::function<void(float)> apply,
     std::function<void()> on_finish,
     float delay
 ) {
-    tweens.push_back({ owner, duration, delay, 0.0f, apply, on_finish });
+    tweens.push_back({ owner, duration, delay, 0.0f, ease, apply, on_finish });
 }
 
 void TweenSystem::update(float dt) {
@@ -21,7 +22,7 @@ void TweenSystem::update(float dt) {
         }
 
         float k = std::min(1.0f, (tweens[i].elapsed - tweens[i].delay) / tweens[i].duration);
-        tweens[i].apply(k);
+        tweens[i].apply(apply_ease(tweens[i].ease, k));
 
         if (k == 1) {
             std::function<void()> done = tweens[i].on_finish;

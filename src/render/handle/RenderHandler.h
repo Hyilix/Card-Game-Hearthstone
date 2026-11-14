@@ -61,7 +61,11 @@ class RenderHandler {
         void update_mouse_position(int x, int y);
         void assign_ally_unit(int index);
         void assign_enemy_unit(int index);
+        void assign_ally_hov_unit(int index);
+        void assign_enemy_hov_unit(int index);
         void assign_ally_ready(bool val);
+        void assign_aiming(bool val);
+        void assign_aiming_from(int val);
 
         void get_players(Player *player1, Player *player2);
 
@@ -79,6 +83,7 @@ class RenderHandler {
 
         const float hover_scale_factor = 1.05;
         const float selected_scale_factor = 1.3;
+        const float unit_scale_factor = 1.15;
 
         float turn_buttonSX;
         float turn_buttonSY;
@@ -125,8 +130,13 @@ class RenderHandler {
         int selected_card = -1;
         int selected_unit_ally = -1;
         int selected_unit_enemy = -1;
+        int selected_unit_hov_ally = -1;
+        int selected_unit_hov_enemy = -1;
         bool is_selected = false;
         bool is_unit_ready = false;
+
+        bool aiming = false;
+        int aiming_from = -1;
 
         int mouse_x = 0;
         int mouse_y = 0;

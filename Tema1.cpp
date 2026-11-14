@@ -1,5 +1,4 @@
 #include "Tema1.h"
-#include "tween_system/TweenSystem.h"
 
 Tema1::Tema1() {
     gameplay_handler = new GameplayHandler();
@@ -53,7 +52,8 @@ void Tema1::FrameStart() {
 
 void Tema1::Update(float deltaTimeSeconds) {
     // The game has ended. Wait a few seconds while displaying the winner side, then quit game
-    if (game_ended) {
+    // But wait for all animations to finish
+    if (game_ended && !TweenSystem::instance().busy()) {
         end_timer -= deltaTimeSeconds;
 
         if (end_timer <= 0) {
@@ -97,6 +97,8 @@ void Tema1::Update(float deltaTimeSeconds) {
 
             if (!gameplay_handler->is_player1_turn()) {
                 aiming = false;
+                render_handler->assign_aiming(false);
+                render_handler->assign_aiming_from(-1);
             }
             if (gameplay_handler->is_player1_turn()) {
                 int card_index = collision_handler->get_card_from_hand(gameplay_handler->get_player1()->get_hand());
@@ -155,6 +157,12 @@ void Tema1::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
     if (gameplay_handler->is_player1_turn()) {
         int card_index = collision_handler->get_card_from_hand(player1->get_hand());
         render_handler->assign_index_card(card_index);
+
+        int ally_index = collision_handler->get_unit_from_field(player1->get_field()->get_units());
+        int enemy_index = collision_handler->get_unit_from_field(player2->get_field()->get_units());
+
+        render_handler->assign_ally_hov_unit(ally_index);
+        render_handler->assign_enemy_hov_unit(enemy_index);
     }
 }
 
@@ -212,15 +220,22 @@ void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
 
             if (selected_unit->can_be_used()) {
                 aiming = true;
+                render_handler->assign_aiming(true);
 
                 auto card_size = render_handler->get_card_size();
                 aim_from = selected_unit->get_shape()->get_corner() + glm::vec2(card_size.x / 2, card_size.y / 2);
+
+                render_handler->assign_aiming_from(ally_index);
             }
         } else {
             aiming = false;
+            render_handler->assign_aiming(false);
+            render_handler->assign_aiming_from(-1);
         }
     } else {
         aiming = false;
+        render_handler->assign_aiming(false);
+        render_handler->assign_aiming_from(-1);
     }
 }
 
@@ -264,7 +279,11 @@ void Tema1::render_shape(ComplexShape *shape, const glm::mat3 &modelMatrix, Shad
     glm::mat3 group = modelMatrix * shape->group_matrix();
 
     for (auto &part : shape->get_parts()) {
-        render_shape(part.mesh, group * part.local, shader);
+        if (part.flash) {
+            render_shape(part.mesh, group * part.local, part.flash_color);
+        } else {
+            render_shape(part.mesh, group * part.local, shader);
+        }
     }
 }
 
