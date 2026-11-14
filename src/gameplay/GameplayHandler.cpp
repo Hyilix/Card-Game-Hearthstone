@@ -1,6 +1,7 @@
 #include "GameplayHandler.h"
 #include "ai/ai.h"
 #include "player/Player.h"
+#include "tween_system/TweenSystem.h"
 
 GameplayHandler::GameplayHandler() {
     player1 = new Player();
@@ -27,10 +28,6 @@ Player *GameplayHandler::get_player1() {
 
 Player *GameplayHandler::get_player2() {
     return player2;
-}
-
-void GameplayHandler::update(int deltaTimeSeconds) {
-
 }
 
 Hero *GameplayHandler::generate_random_hero(glm::ivec2 resolution) {
@@ -127,7 +124,7 @@ AI *GameplayHandler::get_ai() {
 void GameplayHandler::update_ai(float dt) {
     ai->add_timer(-dt);
 
-    if (ai->get_timer() > 0) {
+    if (ai->get_timer() > 0 || TweenSystem::instance().busy()) {
         return;
     }
 
@@ -199,8 +196,6 @@ void GameplayHandler::update_ai(float dt) {
             // unit_to_attack should not be nullptr if there is a best_score > 0
             if (best_score > 0 && unit_to_attack != nullptr) {
                 unit_to_play->combat(unit_to_attack);
-                player1->check_dead_units();
-                player2->check_dead_units();
             }
 
             break;

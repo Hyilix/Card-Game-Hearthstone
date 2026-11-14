@@ -19,7 +19,7 @@ enum class AIState {
 
 class AI {
     public:
-        static constexpr float AI_ACTION_TIME = 0.4f;
+        static constexpr float AI_ACTION_TIME = 0.3f;
 
         struct Target {
             Unit *unit;

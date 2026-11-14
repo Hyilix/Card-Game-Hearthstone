@@ -7,7 +7,8 @@
 #include "CardRegistry.h"
 #include "object2d/complex_shape/ComplexShape.h"
 
-// TODO: Split Card and make a Unit inheriting from card, and make Hero a child of Unit
+#include "tween_system/shape_anim.h"
+
 class Card {
     public:
         Card(CardID id, ComplexShape *texture);
@@ -26,6 +27,7 @@ class Card {
         int card_value();
 
     private:
+        ShapeAnim anim;
         const CardDef *def;
         ComplexShape *shape;
 

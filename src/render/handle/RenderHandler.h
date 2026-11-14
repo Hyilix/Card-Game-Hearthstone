@@ -18,6 +18,8 @@
 #include "cards/CardShapes.h"
 #include "heroes/HeroShapes.h"
 
+#include "tween_system/shape_anim.h"
+
 #include "transform2D.h"
 
 #define GAP 20
@@ -50,6 +52,9 @@ class RenderHandler {
         int get_ally_index();
         int get_enemy_index();
 
+        void set_player1_lost();
+        void set_player2_lost();
+
         void assign_selected_card(int index, bool selected);
         void assign_index_card(int index);
         void assign_state_card(bool selected);
@@ -61,10 +66,13 @@ class RenderHandler {
         void get_players(Player *player1, Player *player2);
 
         // "items" will fill with stuff to draw
-        void build_draw_list(std::vector<RenderItem> &items, Player *current_player);
+        void build_draw_list(std::vector<RenderItem> &items, float dt, bool is_player1_turn);
         void add_arrow_to_render(std::vector<RenderItem> &items, glm::vec2 start, glm::vec2 end);
 
     private:
+        const float base_res_x = 2560;
+        const float base_res_y = 1440;
+
         const float sword_size = 50.0f;
         const float heart_size = 40.0f;
         const float mana_size = 20.0f;
@@ -104,6 +112,9 @@ class RenderHandler {
         Player *player2 = nullptr;
 
         glm::ivec2 resolution;
+        // A hack used to keep shapes constant looking,
+        // by comparing to a base resolution
+        float aspect_ratio;
 
         float line_width = 1;
 
@@ -119,4 +130,7 @@ class RenderHandler {
 
         int mouse_x = 0;
         int mouse_y = 0;
+
+        bool player1_lost = false;
+        bool player2_lost = false;
 };

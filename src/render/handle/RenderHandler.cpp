@@ -1,4 +1,5 @@
 #include "RenderHandler.h"
+#include "tween_system/shape_anim.h"
 
 RenderHandler::RenderHandler() {
     surface = new Surface();
@@ -44,9 +45,10 @@ RenderHandler::~RenderHandler() {
     delete arrow_shaft;
 }
 
-// TODO: Add surface an UI support
 void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
     std::vector<Mesh *> meshes;
+
+    this->aspect_ratio = (float)resolution.x / base_res_x;
 
     this->resolution = resolution;
     this->line_width = line_width;
@@ -94,21 +96,21 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
     // Sword
     Mesh *attack_shape = object2d::CreateSword(
             "Attack_icon_shape", glm::vec2(sword_size / 3, 0),
-            sword_size, 45.0f,
+            sword_size * aspect_ratio, 45.0f,
             color::BLACK,
             true);
     Attack_shape->add_mesh(attack_shape);
 
     Mesh *attack_outline = object2d::CreateSword(
             "Attack_icon_outline", glm::vec2(sword_size / 3, 0),
-            sword_size, 45.0f,
+            sword_size * aspect_ratio, 45.0f,
             color::BLACK,
             false);
     Attack->add_mesh(attack_outline);
 
     Mesh *attack_background = object2d::CreateSword(
             "Attack_icon_background", glm::vec2(sword_size / 3, 0),
-            sword_size, 45.0f,
+            sword_size * aspect_ratio, 45.0f,
             color::YELLOW,
             true);
     Attack->add_mesh(attack_background);
@@ -116,21 +118,21 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
     // Hearts
     Mesh *heart_shape = object2d::CreateHeart(
             "Heart_icon_outline", glm::vec2(-heart_size / 3, 0),
-            heart_size, 30,
+            heart_size * aspect_ratio, 30,
             color::BLACK,
             true);
     Heart_shape->add_mesh(heart_shape);
 
     Mesh *heart_outline = object2d::CreateHeart(
             "Heart_icon_outline", glm::vec2(-heart_size / 3, 0),
-            heart_size, 30,
+            heart_size * aspect_ratio, 30,
             color::BLACK,
             false);
     Heart->add_mesh(heart_outline);
 
     Mesh *heart_background = object2d::CreateHeart(
             "Heart_icon_background", glm::vec2(-heart_size / 3, 0),
-            heart_size, 30,
+            heart_size * aspect_ratio, 30,
             color::RED,
             true);
     Heart->add_mesh(heart_background);
@@ -138,7 +140,7 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
     // Mana
     Mesh *mana_outline = object2d::CreateSnowflake(
             "Mana_icon_outline", glm::vec2(mana_size / 3, 0),
-            mana_size,
+            mana_size * aspect_ratio,
             100,
             color::BLACK,
             false);
@@ -146,7 +148,7 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
 
     Mesh *mana_shape = object2d::CreateSnowflake(
             "Mana_icon_shape", glm::vec2(mana_size / 3, 0),
-            mana_size,
+            mana_size * aspect_ratio,
             100,
             color::BLACK,
             true);
@@ -154,7 +156,7 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
 
     Mesh *mana_background = object2d::CreateSnowflake(
             "Mana_icon_background", glm::vec2(mana_size / 3, 0),
-            mana_size,
+            mana_size * aspect_ratio,
             100,
             color::SNOW,
             true);
@@ -177,7 +179,7 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
 
     Mesh *table_h = object2d::CreateRectangle(
             "Table highlight", glm::vec2(0, 0),
-            get_field_rect().w, (float)resolution.y / 2 - (get_field_rect().h / 2 + 2 * line_width),
+            get_field_rect().w, (float)resolution.y / 2 - (get_field_rect().h / 2 + 1 * line_width),
             color::GOLD,
             false);
     highlight_table->add_mesh(table_h);
@@ -296,6 +298,14 @@ int RenderHandler::get_enemy_index() {
     return selected_unit_enemy;
 }
 
+void RenderHandler::set_player1_lost() {
+    player1_lost = true;
+}
+
+void RenderHandler::set_player2_lost() {
+    player2_lost = true;
+}
+
 void RenderHandler::assign_selected_card(int index, bool selected) {
     selected_card = index;
     is_selected = selected;
@@ -333,7 +343,7 @@ void RenderHandler::get_players(Player *player1, Player *player2) {
     this->player2 = player2;
 }
 
-void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *current_player) {
+void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bool is_player1_turn) {
     // Clear the items before adding shapes
     items.clear();
 
@@ -344,9 +354,9 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
     items.push_back({ turn_timer, 9 });
 
     // Player 1
-    {
+    if (!player1_lost) {
         // Draw highlight on table side
-        if (current_player == player1) {
+        if (is_player1_turn) {
             highlight_table->move_at(glm::vec2((float)resolution.x / 2 - fieldSX / 2, 0));
             items.push_back({ highlight_table, 100 });
         }
@@ -364,8 +374,8 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
             int hp = hero->get_hp();
             int overlap_hp = 10;
             for (int i = 0; i < hp; i++) {
-                int y_add = (i / overlap_hp) * heart_size + heart_size / 2;
-                int x_add = (i % overlap_hp) * heart_size + heart_size / 2;
+                int y_add = (i / overlap_hp) * heart_size * aspect_ratio + heart_size * aspect_ratio / 2;
+                int x_add = (i % overlap_hp) * heart_size * aspect_ratio + heart_size * aspect_ratio / 2;
 
                 glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, y_add);
                 items.push_back({ Heart, 2, trans });
@@ -373,8 +383,8 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
 
             int max_hp = hero->get_max_hp();
             for (int i = hp; i < max_hp; i++) {
-                int y_add = (i / overlap_hp) * heart_size + heart_size / 2;
-                int x_add = (i % overlap_hp) * heart_size + heart_size / 2;
+                int y_add = (i / overlap_hp) * heart_size * aspect_ratio + heart_size * aspect_ratio / 2;
+                int x_add = (i % overlap_hp) * heart_size * aspect_ratio + heart_size * aspect_ratio / 2;
 
                 glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, y_add);
                 items.push_back({ Heart_shape, 2, trans });
@@ -404,7 +414,7 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
             }
         }
 
-        if (current_player == player1) {
+        if (is_player1_turn) {
             if (plr1_pile_size > 0 && player1->get_to_take() > 0) {
                 items.push_back({ highlight, 9, transform2d::Translate(get_draw1_rect(0).x, get_draw1_rect(0).y) });
             }
@@ -448,8 +458,8 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
             int mana = c->get_def()->mana_cost;
             int overlap_mana = 4;
             for (int j = 0; j < mana; j++) {
-                int x_add = j % overlap_mana * 2 * mana_size + (j % overlap_mana) * MANA_GAP;
-                int y_add = (j / overlap_mana) * 2 * mana_size;
+                int x_add = j % overlap_mana * 2 * mana_size * aspect_ratio + (j % overlap_mana) * MANA_GAP;
+                int y_add = (j / overlap_mana) * 2 * mana_size * aspect_ratio;
 
                 glm::mat3 trans = card_m * transform2d::Translate(x_add, CardSY - y_add);
                 items.push_back({ Mana, 9 + j + layer_change, trans });
@@ -459,8 +469,8 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
             int hp = c->get_def()->stats.hp;
             int overlap_hp = 5;
             for (int i = 0; i < hp; i++) {
-                int y_add = i % overlap_hp * heart_size;
-                int x_add = (i / overlap_hp) * heart_size;
+                int y_add = i % overlap_hp * heart_size * aspect_ratio;
+                int x_add = (i / overlap_hp) * heart_size * aspect_ratio;
 
                 glm::mat3 trans = card_m * transform2d::Translate(CardSX - x_add,  y_add);
                 items.push_back({ Heart, 9 + i + layer_change, trans });
@@ -470,8 +480,8 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
             int attack = c->get_def()->stats.damage;
             int overlap_attack = 7;
             for (int i = 0; i < attack; i++) {
-                int y_add = i % overlap_attack * sword_size / 2;
-                int x_add = (i / overlap_attack) * sword_size / 1.5;
+                int y_add = i % overlap_attack * sword_size * aspect_ratio / 2;
+                int x_add = (i / overlap_attack) * sword_size * aspect_ratio / 1.5;
 
                 glm::mat3 trans = card_m * transform2d::Translate(x_add, y_add);
                 items.push_back({ Attack, 9 + i + layer_change, trans });
@@ -489,38 +499,42 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
             float x = ((float)resolution.x - total) / 2 + i * (CardSX + GAP);
             float y = ((float)resolution.y / 2 + fieldSY) / 2 - CardSY / 2;
 
+            glm::vec2 center(x + CardSX / 2, y + CardSY / 2);
+            glm::mat3 am = shape_anim::anim_matrix(unit->get_shapeanim(), center);
+            int boost = unit->get_shapeanim().active ? -30 : 0;
+
             unit->get_shape()->move_at(glm::vec2(x, y));
             unit->get_shape()->scale_at(glm::vec2(1, 1));
 
-            items.push_back({ unit->get_shape(), 50});
+            items.push_back({ unit->get_shape(), 50 + boost, am});
 
-            if (unit->can_be_used()) {
-                items.push_back({ highlight, 40, transform2d::Translate(x, y) });
+            if (unit->can_be_used() && is_player1_turn) {
+                items.push_back({ highlight, 40 + boost, am * transform2d::Translate(x, y) });
             }
 
             // Draw health points
             int hp = unit->get_hp();
             int overlap_hp = 5;
             for (int i = 0; i < hp; i++) {
-                int y_add = i % overlap_hp * heart_size;
-                int x_add = (i / overlap_hp) * heart_size;
-                items.push_back({ Heart, 9 + i, transform2d::Translate(x + CardSX - x_add, y + y_add) });
+                int y_add = i % overlap_hp * heart_size * aspect_ratio;
+                int x_add = (i / overlap_hp) * heart_size * aspect_ratio;
+                items.push_back({ Heart, 9 + i + boost, am * transform2d::Translate(x + CardSX - x_add, y + y_add) });
             }
 
             int max_hp = unit->get_max_hp();
             for (int i = hp; i < max_hp; i++) {
-                int y_add = i % overlap_hp * heart_size;
-                int x_add = (i / overlap_hp) * heart_size;
-                items.push_back({ Heart_shape, 9 + i, transform2d::Translate(x + CardSX - x_add, y + y_add) });
+                int y_add = i % overlap_hp * heart_size * aspect_ratio;
+                int x_add = (i / overlap_hp) * heart_size * aspect_ratio;
+                items.push_back({ Heart_shape, 9 + i + boost, am * transform2d::Translate(x + CardSX - x_add, y + y_add) });
             }
 
             // Draw attack points
             int attack = unit->get_damage();
             int overlap_attack = 7;
             for (int i = 0; i < attack; i++) {
-                int y_add = i % overlap_attack * sword_size / 2;
-                int x_add = (i / overlap_attack) * sword_size / 1.5;
-                items.push_back({ Attack, 9 + i, transform2d::Translate(x + x_add, y + y_add) });
+                int y_add = i % overlap_attack * sword_size * aspect_ratio / 2;
+                int x_add = (i / overlap_attack) * sword_size * aspect_ratio / 1.5;
+                items.push_back({ Attack, 9 + i + boost, am * transform2d::Translate(x + x_add, y + y_add) });
             }
 
             i++;
@@ -531,7 +545,7 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
         float x_pos = ((float)resolution.x - ((float)resolution.x - fieldSX) / 2) + (float)resolution.x * 1 / 128;
         float y_pos = ((float)resolution.y / 2 - fieldSY) * 7 / 8;
         for (int i = 0; i < mana; i++) {
-            int x_add = i * 2 * mana_size + i * MANA_GAP;
+            int x_add = i * 2 * mana_size * aspect_ratio + i * MANA_GAP;
 
             glm::mat3 trans = transform2d::Translate(x_add + x_pos, y_pos);
             items.push_back({ Mana, 9 + i, trans });
@@ -539,7 +553,7 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
 
         // Draw unavalible mana crystals until we reach maximum
         for (int i = mana; i < player1->get_mana_max(); i++) {
-            int x_add = i * 2 * mana_size + i * MANA_GAP;
+            int x_add = i * 2 * mana_size * aspect_ratio + i * MANA_GAP;
 
             glm::mat3 trans = transform2d::Translate(x_add + x_pos, y_pos);
             items.push_back({ Mana_shape, 9 + i, trans });
@@ -548,7 +562,15 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
 
 
     // Player 2
-    {
+    if (!player2_lost) {
+        // Draw highlight on table side
+        if (!is_player1_turn) {
+            float x_pos = (float)resolution.x / 2 - fieldSX / 2;
+            float y_pos = (float)resolution.y / 2 + fieldSY;
+            highlight_table->move_at(glm::vec2(x_pos, y_pos));
+            items.push_back({ highlight_table, 100 });
+        }
+
         // Draw hero
         {
             auto hero = player2->get_hero();
@@ -562,8 +584,8 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
             int hp = hero->get_hp();
             int overlap_hp = 10;
             for (int i = 0; i < hp; i++) {
-                int y_add = (i / overlap_hp) * heart_size + heart_size / 2;
-                int x_add = (i % overlap_hp) * heart_size + heart_size / 2;
+                int y_add = (i / overlap_hp) * heart_size * aspect_ratio + heart_size * aspect_ratio / 2;
+                int x_add = (i % overlap_hp) * heart_size * aspect_ratio + heart_size * aspect_ratio / 2;
 
                 glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, y_add + 0);
                 items.push_back({ Heart, 3, trans });
@@ -571,8 +593,8 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
 
             int max_hp = hero->get_max_hp();
             for (int i = hp; i < max_hp; i++) {
-                int y_add = (i / overlap_hp) * heart_size + heart_size / 2;
-                int x_add = (i % overlap_hp) * heart_size + heart_size / 2;
+                int y_add = (i / overlap_hp) * heart_size * aspect_ratio + heart_size * aspect_ratio / 2;
+                int x_add = (i % overlap_hp) * heart_size * aspect_ratio + heart_size * aspect_ratio / 2;
 
                 glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, y_add);
                 items.push_back({ Heart_shape, 3, trans });
@@ -620,38 +642,42 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, Player *curr
             float x = ((float)resolution.x - total) / 2 + i * (CardSX + GAP);
             float y = (float)resolution.y / 2 + (fieldSY / 2) - (CardSY / 2);
 
+            glm::vec2 center(x + CardSX / 2, y + CardSY / 2);
+            glm::mat3 am = shape_anim::anim_matrix(unit->get_shapeanim(), center);
+            int boost = unit->get_shapeanim().active ? -30 : 0;
+
             unit->get_shape()->move_at(glm::vec2(x, y));
             unit->get_shape()->scale_at(glm::vec2(1, 1));
 
-            items.push_back({ unit->get_shape(), 50});
+            items.push_back({ unit->get_shape(), 50 + boost, am});
 
-            if (unit->can_be_used()) {
-                items.push_back({ highlight, 40, transform2d::Translate(x, y) });
+            if (unit->can_be_used() && !is_player1_turn) {
+                items.push_back({ highlight, 40 + boost, am * transform2d::Translate(x, y) });
             }
 
             // Draw health points
             int hp = unit->get_hp();
             int overlap_hp = 5;
             for (int i = 0; i < hp; i++) {
-                int y_add = i % overlap_hp * heart_size;
-                int x_add = (i / overlap_hp) * heart_size;
-                items.push_back({ Heart, 9 + i, transform2d::Translate(x + CardSX - x_add, y + y_add) });
+                int y_add = i % overlap_hp * heart_size * aspect_ratio;
+                int x_add = (i / overlap_hp) * heart_size * aspect_ratio;
+                items.push_back({ Heart, 9 + i + boost, am * transform2d::Translate(x + CardSX - x_add, y + y_add) });
             }
 
             int max_hp = unit->get_max_hp();
             for (int i = hp; i < max_hp; i++) {
-                int y_add = i % overlap_hp * heart_size;
-                int x_add = (i / overlap_hp) * heart_size;
-                items.push_back({ Heart_shape, 9 + i, transform2d::Translate(x + CardSX - x_add, y + y_add) });
+                int y_add = i % overlap_hp * heart_size * aspect_ratio;
+                int x_add = (i / overlap_hp) * heart_size * aspect_ratio;
+                items.push_back({ Heart_shape, 9 + i + boost, am * transform2d::Translate(x + CardSX - x_add, y + y_add) });
             }
 
             // Draw attack points
             int attack = unit->get_damage();
             int overlap_attack = 7;
             for (int i = 0; i < attack; i++) {
-                int y_add = i % overlap_attack * sword_size / 2;
-                int x_add = (i / overlap_attack) * sword_size / 1.5;
-                items.push_back({ Attack, 9 + i, transform2d::Translate(x + x_add, y + y_add) });
+                int y_add = i % overlap_attack * sword_size * aspect_ratio / 2;
+                int x_add = (i / overlap_attack) * sword_size * aspect_ratio / 1.5;
+                items.push_back({ Attack, 9 + i + boost, am * transform2d::Translate(x + x_add, y + y_add) });
             }
 
             i++;

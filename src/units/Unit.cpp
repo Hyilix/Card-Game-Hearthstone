@@ -1,10 +1,13 @@
 #include "Unit.h"
+#include "tween_system/TweenSystem.h"
 
 Unit::Unit() {
 
 }
 
 Unit::Unit(const CardDef *def, ComplexShape *texture) {
+    anim = ShapeAnim();
+
     this->def = def;
 
     hp = def->stats.hp;
@@ -126,7 +129,7 @@ void Unit::activate(bool val) {
     can_use = val;
 }
 
-void Unit::combat(Unit *other) {
+void Unit::resolve_combat(Unit *other) {
     this->activate(false);
     int damage_took = this->take_damage(other->get_damage());
     int damage_dealt = other->take_damage(this->get_damage());
@@ -147,6 +150,38 @@ void Unit::combat(Unit *other) {
     }
 }
 
+void Unit::combat(Unit *other) {
+    glm::vec2 from = shape->get_corner();
+    glm::vec2 to = other->get_shape()->get_corner();
+    glm::vec2 delta = (to - from);
+
+    anim.active = true;
+    TweenSystem::instance().add(this, 0.3f,
+            [=](float t) {
+                anim.offset = delta * t * 0.8f;
+            },
+            [=]() {
+                resolve_combat(other);
+                other->shake();
+                TweenSystem::instance().add(this, 0.25f,
+                        [=](float t) {
+                            anim.offset = delta * (1.0f - t);
+                        },
+                        [=]() {
+                            anim.active = false;
+                        });
+            },
+            0.05f);
+}
+
+void Unit::shake() {
+    anim.active = true;
+    TweenSystem::instance().add(this, 0.3f,
+            [=](float t) {
+                anim.rotation = sin(t) * (1.0f - t);
+            });
+}
+
 void Unit::silence(bool val) {
     is_silenced = true;
 }
@@ -157,4 +192,8 @@ int Unit::unit_value() {
 
 bool Unit::is_hero() {
     return false;
+}
+
+ShapeAnim Unit::get_shapeanim() {
+    return anim;
 }

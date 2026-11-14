@@ -3,6 +3,8 @@
 Card::Card(CardID id, ComplexShape *texture) {
     def = &cards::get(id);
     shape = texture;
+
+    anim = ShapeAnim();
 }
 
 Card::Card(Card *other) {

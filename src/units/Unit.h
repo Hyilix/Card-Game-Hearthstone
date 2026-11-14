@@ -5,6 +5,8 @@
 
 #include "stats.h"
 #include "cards/card_def.h"
+#include "tween_system/shape_anim.h"
+#include "tween_system/TweenSystem.h"
 
 class Unit {
     public:
@@ -42,12 +44,17 @@ class Unit {
         void activate(bool val = true);
 
         void combat(Unit *other);
+        void shake();
         void silence(bool val = true);
 
         int unit_value();
         virtual bool is_hero();
 
+        ShapeAnim get_shapeanim();
+
     protected:
+        ShapeAnim anim;
+
         int max_hp;
         int hp;
         int shield;
@@ -61,6 +68,8 @@ class Unit {
         bool silence_ab = false;
 
         ComplexShape *shape;
+
+        void resolve_combat(Unit *other);
 
     private:
         const CardDef *def;

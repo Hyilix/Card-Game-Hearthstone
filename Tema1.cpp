@@ -1,5 +1,5 @@
 #include "Tema1.h"
-#include "object2d/collision2d/collision2d.h"
+#include "tween_system/TweenSystem.h"
 
 Tema1::Tema1() {
     gameplay_handler = new GameplayHandler();
@@ -52,10 +52,28 @@ void Tema1::FrameStart() {
 }
 
 void Tema1::Update(float deltaTimeSeconds) {
-    gameplay_handler->update(deltaTimeSeconds);
+    // The game has ended. Wait a few seconds while displaying the winner side, then quit game
+    if (game_ended) {
+        end_timer -= deltaTimeSeconds;
 
+        if (end_timer <= 0) {
+            window->Close();
+        }
+
+        render_handler->build_draw_list(items, deltaTimeSeconds, gameplay_handler->is_player1_turn());
+
+        // Sort the items based on their layer
+        std::sort(items.begin(), items.end(),
+                [](const RenderHandler::RenderItem &a, const RenderHandler::RenderItem &b) { return a.layer < b.layer; });
+
+        for (auto item : items) {
+            render_shape(item.shape, item.matrix, DEFAULT_SHADER);
+        }
+
+        return;
+    }
     // Render everything there is to render
-    render_handler->build_draw_list(items, gameplay_handler->current_player_turn());
+    render_handler->build_draw_list(items, deltaTimeSeconds, gameplay_handler->is_player1_turn());
     if (aiming) {
         render_handler->add_arrow_to_render(items, aim_from, cursor);
     }
@@ -67,13 +85,23 @@ void Tema1::Update(float deltaTimeSeconds) {
         render_shape(item.shape, item.matrix, DEFAULT_SHADER);
     }
 
-    bool timeup = gameplay_handler->add_time(deltaTimeSeconds);
-    render_handler->update_turn_timer((GameplayHandler::TURN_DURATION - gameplay_handler->get_time()) / GameplayHandler::TURN_DURATION);
+    // Don't update the timer during animations
+    if (!TweenSystem::instance().busy()) {
+        bool timeup = gameplay_handler->add_time(deltaTimeSeconds);
+        render_handler->update_turn_timer((GameplayHandler::TURN_DURATION - gameplay_handler->get_time()) / GameplayHandler::TURN_DURATION);
 
-    if (timeup) {
-        gameplay_handler->advance_turn();
-        if (!gameplay_handler->is_player1_turn()) {
-            aiming = false;
+        if (timeup) {
+            gameplay_handler->advance_turn();
+
+            render_handler->assign_state_card(false);
+
+            if (!gameplay_handler->is_player1_turn()) {
+                aiming = false;
+            }
+            if (gameplay_handler->is_player1_turn()) {
+                int card_index = collision_handler->get_card_from_hand(gameplay_handler->get_player1()->get_hand());
+                render_handler->assign_index_card(card_index);
+            }
         }
     }
 
@@ -81,6 +109,22 @@ void Tema1::Update(float deltaTimeSeconds) {
     if (gameplay_handler->is_player2_turn()) {
         gameplay_handler->update_ai(deltaTimeSeconds);
     }
+
+    // Has a hero died?
+    if (gameplay_handler->get_player1()->get_hero()->is_dead()) {
+        game_ended = true;
+        render_handler->set_player1_lost();
+    } else if (gameplay_handler->get_player2()->get_hero()->is_dead()) {
+        game_ended = true;
+        render_handler->set_player2_lost();
+    }
+
+    if (!TweenSystem::instance().busy()) {
+        gameplay_handler->get_player1()->check_dead_units();
+        gameplay_handler->get_player2()->check_dead_units();
+    }
+
+    TweenSystem::instance().update(deltaTimeSeconds);
 }
 
 void Tema1::FrameEnd() {
@@ -118,7 +162,7 @@ void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
     auto player1 = gameplay_handler->get_player1();
     auto player2 = gameplay_handler->get_player2();
 
-    if (button == 1 && gameplay_handler->is_player1_turn()) {
+    if (button == 1 && gameplay_handler->is_player1_turn() && !TweenSystem::instance().busy()) {
         render_handler->assign_state_card(true);
 
         if (collision2d::point_rectangle(cursor.x, cursor.y, render_handler->get_draw1_rect())) {
@@ -127,6 +171,7 @@ void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
 
         if (collision2d::point_rectangle(cursor.x, cursor.y, render_handler->get_turn_button_rect())) {
             gameplay_handler->advance_turn();
+            render_handler->assign_state_card(false);
         }
 
         bool pressed_hero1 = collision2d::point_rectangle(cursor.x, cursor.y, render_handler->get_hero1());
@@ -156,8 +201,6 @@ void Tema1::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
 
                 // Clash between cards (player side)
                 bool combat_result = player1->combat(player2, unit, enemy);
-                player1->check_dead_units();
-                player2->check_dead_units();
             }
         }
 

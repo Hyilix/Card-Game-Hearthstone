@@ -14,6 +14,8 @@
 #include "object2d/collision2d/handle/CollisionHandler.h"
 #include "object2d/collision2d/collision2d.h"
 
+#include "tween_system/TweenSystem.h"
+
 #define LINE_WIDTH 2
 
 #define DEFAULT_SHADER shaders["VertexColor"]
@@ -48,7 +50,7 @@ class Tema1 : public gfxc::SimpleScene {
         void render_shape(ComplexShape *shape, const glm::mat3 &modelMatrix, Shader *shader);
         void render_shape(ComplexShape *shape, const glm::mat3 &modelMatrix, const color::Color &color);
 
-        // Gameplay handler
+        // Handlers
         GameplayHandler *gameplay_handler = nullptr;
         RenderHandler *render_handler = nullptr;
         CollisionHandler *collision_handler = nullptr;
@@ -56,5 +58,9 @@ class Tema1 : public gfxc::SimpleScene {
         std::vector<RenderHandler::RenderItem> items;
         bool aiming = false;
         glm::vec2 aim_from, cursor;
+
+        // Game end variables
+        bool game_ended = false;
+        float end_timer = 5.0f; // seconds
     };
 

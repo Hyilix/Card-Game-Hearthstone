@@ -9,9 +9,11 @@
 #include "heroes/HeroRegistry.h"
 #include "ai/ai.h"
 
+#include "tween_system/TweenSystem.h"
+
 class GameplayHandler {
     public:
-        static constexpr float TURN_DURATION = 10.0f;
+        static constexpr float TURN_DURATION = 15.0f;
 
         GameplayHandler();
         ~GameplayHandler();
