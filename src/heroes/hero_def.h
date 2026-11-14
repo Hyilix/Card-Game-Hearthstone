@@ -22,5 +22,12 @@ struct HeroDef {
     bool charge = false;
     bool silence = false;
 
-    HeroDef(HeroID id, std::string name, Stats stats) : id(id), name(name), stats(stats) {}
+    // Hero special abilities
+    bool do_damage; // Queen
+    bool do_mana_reduction; // Mage
+    bool do_shield_gain; // Snowman
+    int hp_trigger = 8;
+
+    HeroDef(HeroID id, std::string name, Stats stats, bool do_damage, bool do_mana_reduction, bool do_shield_gain) :
+        id(id), name(name), stats(stats), do_damage(do_damage), do_mana_reduction(do_mana_reduction), do_shield_gain(do_shield_gain) {}
 };

@@ -80,6 +80,7 @@ class RenderHandler {
         const float sword_size = 50.0f;
         const float heart_size = 40.0f;
         const float mana_size = 20.0f;
+        const float shield_size = 80.0f;
 
         const float hover_scale_factor = 1.05;
         const float selected_scale_factor = 1.3;
@@ -95,6 +96,7 @@ class RenderHandler {
         ComplexShape *BackShape = nullptr;
         ComplexShape *turn_button = nullptr;
         ComplexShape *turn_timer = nullptr;
+        ComplexShape *silence_icon = nullptr;
 
         // Hightlight
         ComplexShape *highlight = nullptr;
@@ -108,6 +110,7 @@ class RenderHandler {
         ComplexShape *Attack_shape = nullptr;
         ComplexShape *Mana = nullptr;
         ComplexShape *Mana_shape = nullptr;
+        ComplexShape *Shield = nullptr;
 
         // Arrow pointer
         ComplexShape *arrow_head = nullptr;

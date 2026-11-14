@@ -47,9 +47,9 @@ std::vector<int> AI::choose_cards_to_play(const std::vector<Card *> &hand, int m
 }
 
 int AI::score_attack(Unit *me, Unit *foe, bool is_foe_hero) {
-    // TODO: take into account lifesteal
-    bool kills = foe->get_hp() <= me->get_damage();
-    bool dies = me->get_hp() <= foe->get_damage();
+    // Take into account lifesteal
+    bool kills = foe->get_hp() + ((foe->is_lifesteal_active() ? foe->get_damage() : 0)) <= me->get_damage();
+    bool dies = me->get_hp() + ((me->is_lifesteal_active() ? me->get_damage() : 0)) <= foe->get_damage();
 
     if (is_foe_hero) {
         return me->get_damage() * 2;

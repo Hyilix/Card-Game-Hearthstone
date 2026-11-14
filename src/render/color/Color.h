@@ -45,6 +45,7 @@ namespace color {
     constexpr Color PINK = Color(255, 51, 255);
     constexpr Color YELLOW = Color(255, 255, 0);
     constexpr Color ROSE = Color(153, 0, 76);
+    constexpr Color TEAL = Color(51, 255, 255);
 
     // More complex colors
     constexpr Color HARDWOOD = Color(147, 122, 98);

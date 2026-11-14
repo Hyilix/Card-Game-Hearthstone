@@ -125,4 +125,11 @@ namespace object2d {
                     float angle,
                     const color::Color &color,
                     bool fill = true);
+
+    Mesh *CreateShield(const std::string name,
+                        glm::vec2 center,
+                        float length,
+                        int segments,
+                        const color::Color &color,
+                        bool fill = true);
 }

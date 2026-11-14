@@ -496,3 +496,54 @@ Mesh *object2d::CreateSword(
 
     return shape;
 }
+
+Mesh *object2d::CreateShield(
+    const std::string name,
+    glm::vec2 center,
+    float length,
+    int segments,
+    const color::Color &color,
+    bool fill
+) {
+    std::vector<VertexFormat> vertices {
+        VertexFormat(TO_3D(center), color.to_vec3()),
+    };
+
+    std::vector<unsigned int> indices {};
+
+    if (fill) {
+        indices.push_back(0);
+    }
+
+    const float a = length / 2.6f;
+    const float s = 0.65f;
+
+    const float top = a;
+
+    for (int i = 0; i < segments; i++) {
+        float angle = 2.0f * object2d::PI_VAL * i / segments;
+        float sn = sin(angle);
+        float r = a * (1.0f - sn);
+        float w = (angle > object2d::PI_VAL) ? 1.0f - s * sn * sn : 1.0f;   // Squeeze down the x a bit
+
+        glm::vec2 pos(r * cos(angle) * w, r * sn + a);
+        // Flatten the top
+        pos.y = std::min(pos.y, top);
+
+        vertices.push_back(VertexFormat(TO_3D(center) + TO_3D(pos), color.to_vec3()));
+    }
+    object2d::LEVEL += 0.1f;
+
+    for (int i = 1; i <= segments; i++) {
+        indices.push_back(i);
+    }
+
+    indices.push_back(1);
+
+    Mesh *shape = new Mesh(name);
+
+    shape->SetDrawMode(fill ? GL_TRIANGLE_FAN : GL_LINE_LOOP);
+    shape->InitFromData(vertices, indices);
+
+    return shape;
+}

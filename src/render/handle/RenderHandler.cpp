@@ -1,12 +1,14 @@
 #include "RenderHandler.h"
-#include "transform2D.h"
-#include "tween_system/shape_anim.h"
+#include "cards/CardShapes.h"
+#include "object2d/object2d.h"
+#include "utils/math_utils.h"
 
 RenderHandler::RenderHandler() {
     surface = new Surface();
     background = new ComplexShape();
     turn_button = new ComplexShape();
     turn_timer = new ComplexShape();
+    silence_icon = new ComplexShape();
 
     highlight = new ComplexShape();
     highlight_hero = new ComplexShape();
@@ -15,6 +17,7 @@ RenderHandler::RenderHandler() {
     Heart = new ComplexShape();
     Attack = new ComplexShape();
     Mana = new ComplexShape();
+    Shield = new ComplexShape();
 
     Heart_shape = new ComplexShape();
     Attack_shape = new ComplexShape();
@@ -29,6 +32,7 @@ RenderHandler::~RenderHandler() {
     delete background;
     delete turn_button;
     delete turn_timer;
+    delete silence_icon;
 
     delete highlight;
     delete highlight_hero;
@@ -37,6 +41,7 @@ RenderHandler::~RenderHandler() {
     delete Heart;
     delete Attack;
     delete Mana;
+    delete Shield;
 
     delete Heart_shape;
     delete Attack_shape;
@@ -56,6 +61,9 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
 
     fieldSX = (float)resolution.x / 1.75f;
     fieldSY = (float)resolution.y / 4.0f;
+
+    const float CardSX = (float)resolution.x * card_shapes::SX_RATIO;
+    const float CardSY = (float)resolution.y * card_shapes::SY_RATIO;
 
     // Initialize background
     Mesh *field1 = object2d::CreateRectangle(
@@ -137,6 +145,21 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
             color::RED,
             true);
     Heart->add_mesh(heart_background);
+
+    // Shield
+    Mesh *shield_outline = object2d::CreateHeart(
+            "Shield_icon_outline", glm::vec2(-heart_size / 3, 0),
+            shield_size * aspect_ratio, 30,
+            color::BLACK,
+            false);
+    Shield->add_mesh(shield_outline);
+
+    Mesh *shield_background = object2d::CreateHeart(
+            "Shield_icon_background", glm::vec2(-heart_size / 3, 0),
+            shield_size * aspect_ratio, 30,
+            color::TEAL,
+            true);
+    Shield->add_mesh(shield_background);
 
     // Mana
     Mesh *mana_outline = object2d::CreateSnowflake(
@@ -224,6 +247,21 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
             color::RED,
             true);
     arrow_head->add_mesh(head);
+
+    // Silence icon
+    Mesh *silence_outline = object2d::CreateCircle(
+            "Shield_icon_outline", glm::vec2(0, 0),
+            CardSX * card_shapes::SHAPE_RATIO * cos(RADIANS(70.0f)), 32,
+            color::BLACK,
+            false);
+    silence_icon->add_mesh(silence_outline);
+
+    Mesh *silence_background = object2d::CreateCircle(
+            "Shield_icon_background", glm::vec2(0, 0),
+            CardSX * card_shapes::SHAPE_RATIO * cos(RADIANS(70.0f)), 32,
+            color::RED,
+            true);
+    silence_icon->add_mesh(silence_background);
 }
 
 void RenderHandler::update_turn_timer(float ratio) {
@@ -550,12 +588,22 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
                 items.push_back({ highlight, 40 + boost + layer_change, trans });
             }
 
+            if (unit->has_been_silenced()) {
+                // glm::vec2(CardSX / 2, CardSY * y_ratio),
+                float ShapeSize = CardSX * card_shapes::SHAPE_RATIO * cos(RADIANS(70.0f));
+                int y_add = CardSY / 2.0f;
+                int x_add = CardSX / 2.0f;
+
+                auto trans = am * card_m * transform2d::Translate(x_add, y_add);
+                items.push_back({ silence_icon, 9 + boost + layer_change, trans });
+            }
+
             // Draw health points
             int hp = unit->get_hp();
             int overlap_hp = 5;
             for (int i = 0; i < hp; i++) {
                 int y_add = i % overlap_hp * heart_size * aspect_ratio;
-                int x_add = (i / overlap_hp) * heart_size * aspect_ratio + CardSX;
+                int x_add = CardSX - (i / overlap_hp) * heart_size * aspect_ratio;
 
                 auto trans = am * card_m * transform2d::Translate(x_add, y_add);
                 items.push_back({ Heart, 9 + i + boost + layer_change, trans });
@@ -564,7 +612,7 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
             int max_hp = unit->get_max_hp();
             for (int i = hp; i < max_hp; i++) {
                 int y_add = i % overlap_hp * heart_size * aspect_ratio;
-                int x_add = (i / overlap_hp) * heart_size * aspect_ratio + CardSX;
+                int x_add = CardSX - (i / overlap_hp) * heart_size * aspect_ratio;
 
                 auto trans = am * card_m * transform2d::Translate(x_add, y_add);
                 items.push_back({ Heart_shape, 9 + i + boost + layer_change, trans });
@@ -700,6 +748,18 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
 
             if (unit->can_be_used() && !is_player1_turn) {
                 items.push_back({ highlight, 40 + boost, am * transform2d::Translate(x, y) });
+            }
+
+            auto card_m = unit->get_shape()->group_matrix();
+
+            if (unit->has_been_silenced()) {
+                // glm::vec2(CardSX / 2, CardSY * y_ratio),
+                float ShapeSize = CardSX * card_shapes::SHAPE_RATIO * cos(RADIANS(70.0f));
+                int y_add = CardSY / 2.0f;
+                int x_add = CardSX / 2.0f;
+
+                auto trans = am * card_m * transform2d::Translate(x_add, y_add);
+                items.push_back({ silence_icon, 9 + boost, trans });
             }
 
             // Draw health points

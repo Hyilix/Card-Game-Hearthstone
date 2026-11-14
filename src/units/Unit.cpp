@@ -29,7 +29,8 @@ Unit::Unit(const CardDef *def, ComplexShape *texture) {
 }
 
 Unit::~Unit() {
-
+    // delete shape;
+    // delete def;
 }
 
 ComplexShape *Unit::get_shape() {
@@ -136,9 +137,14 @@ void Unit::resolve_combat(Unit *other) {
     int damage_dealt = other->take_damage(this->get_damage());
 
     // If I am not silenced, attempt to silence the enemy
-    if (!this->has_been_silenced()) {
+    if (!this->has_been_silenced() && this->silence_ab) {
         other->silence(is_silenced);
     }
+
+    // Test for silence 
+    // if (!this->has_been_silenced()) {
+    //     other->silence(is_silenced);
+    // }
 
     // Handle my lifesteal
     if (this->is_lifesteal() && !this->has_been_silenced()) {

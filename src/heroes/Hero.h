@@ -13,4 +13,6 @@ class Hero : public Unit {
     private:
         const HeroDef *def;
 
+
+
 };
