@@ -1,5 +1,6 @@
 #include "GameplayHandler.h"
 #include "ai/ai.h"
+#include "heroes/HeroShapes.h"
 #include "player/Player.h"
 #include "tween_system/TweenSystem.h"
 
@@ -33,6 +34,9 @@ Player *GameplayHandler::get_player2() {
 Hero *GameplayHandler::generate_random_hero(glm::ivec2 resolution) {
     HeroID id = (HeroID)(rand() % (int)HeroID::NO_HEROES);
     return new Hero(heroes::get(id), hero_shapes::build(resolution, id));
+
+    // Force one
+    // return new Hero(heroes::get(HeroID::Snowman), hero_shapes::build(resolution, HeroID::Snowman));
 }
 
 std::vector<Card *> GameplayHandler::generate_random_pile(glm::ivec2 resolution) {
@@ -105,11 +109,21 @@ void GameplayHandler::advance_turn() {
     turn++;
     current_timer = 0;
     // Since all players start with 1 mana, don't add for the first time player 2 plays
+
+    Player *current = current_player_turn();
+
     if (turn != 1) {
-        current_player_turn()->add_mana();
+        current->add_mana();
     }
-    current_player_turn()->set_to_take();
-    current_player_turn()->activate_units();
+    current->set_to_take();
+    current->activate_units();
+
+    // Activate snowman special
+    Hero *hero = current->get_hero();
+    hero->update_hero_local_ability();
+    if (hero->get_do_shield_gain()) {
+        current->get_field()->add_shield((hero->get_max_hp() - hero->get_hp()) / hero->get_hp_trigger());
+    }
 
     // Skip player2 turn for now
     // if (is_player2_turn()) {

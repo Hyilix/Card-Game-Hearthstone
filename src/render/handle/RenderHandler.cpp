@@ -1,6 +1,8 @@
 #include "RenderHandler.h"
 #include "cards/CardShapes.h"
+#include "object2d/complex_shape/ComplexShape.h"
 #include "object2d/object2d.h"
+#include "transform2D.h"
 #include "utils/math_utils.h"
 
 RenderHandler::RenderHandler() {
@@ -147,14 +149,14 @@ void RenderHandler::load_meshes(glm::ivec2 resolution, float line_width) {
     Heart->add_mesh(heart_background);
 
     // Shield
-    Mesh *shield_outline = object2d::CreateHeart(
+    Mesh *shield_outline = object2d::CreateShield(
             "Shield_icon_outline", glm::vec2(-heart_size / 3, 0),
             shield_size * aspect_ratio, 30,
             color::BLACK,
             false);
     Shield->add_mesh(shield_outline);
 
-    Mesh *shield_background = object2d::CreateHeart(
+    Mesh *shield_background = object2d::CreateShield(
             "Shield_icon_background", glm::vec2(-heart_size / 3, 0),
             shield_size * aspect_ratio, 30,
             color::TEAL,
@@ -445,6 +447,45 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
                 items.push_back({ Heart_shape, 2, trans });
             }
 
+            // Draw Hero specials
+            int specials = (hero->get_max_hp() - hero->get_hp()) / hero->get_hp_trigger();
+
+            if (hero->get_do_shield_gain()) {
+                float special_size = shield_size;
+                ComplexShape *special_shape = Shield;
+
+                for (int j = 0; j < specials; j++) {
+                    int x_add = j * special_size * aspect_ratio + special_size * aspect_ratio / 2;
+                    int y_add = special_size * aspect_ratio / 1.5f;
+
+                    glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, get_hero1().get_size().y - y_add);
+                    items.push_back({ special_shape, 2, trans });
+                }
+            } else if (hero->get_do_damage()) {
+                float special_size = sword_size;
+                ComplexShape *special_shape = Attack;
+
+                for (int j = 0; j < specials; j++) {
+                    int x_add = j * special_size * aspect_ratio + special_size * aspect_ratio * 1.5;
+                    int y_add = special_size * aspect_ratio * 1.25;
+
+                    glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, get_hero1().get_size().y - y_add) * transform2d::Scale(1.75, 1.75);
+                    items.push_back({ special_shape, 2, trans });
+                }
+            } else if (hero->get_do_mana_reduction()) {
+                float special_size = mana_size;
+                ComplexShape *special_shape = Mana;
+
+                for (int j = 0; j < specials; j++) {
+                    int x_add = j * special_size * aspect_ratio * 3 + j * MANA_GAP * 2 + special_size * aspect_ratio * 3.5f;
+                    int y_add = special_size * aspect_ratio * 2;
+
+                    glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, get_hero1().get_size().y - y_add) * transform2d::Scale(1.5, 1.5);
+                    items.push_back({ special_shape, 2, trans });
+                }
+            }
+
+
             // Draw highlight
             // Comparing addresses like this feels kinda bad
             // if (current_player == player1) {
@@ -510,7 +551,19 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
             // Draw mana cost
             glm::mat3 card_m = c->get_shape()->group_matrix();
 
+            // Draw mana points
             int mana = c->get_def()->mana_cost;
+            int mana_reduction = 0;
+
+            if (player1->get_hero()->get_do_mana_reduction()) {
+                mana_reduction = (player1->get_hero()->get_max_hp() - player1->get_hero()->get_hp()) / player1->get_hero()->get_hp_trigger();
+                mana -= mana_reduction;
+                if (mana < 0) {
+                    mana_reduction += mana;
+                    mana = 0;
+                }
+            }
+
             int overlap_mana = 4;
             for (int j = 0; j < mana; j++) {
                 int x_add = j % overlap_mana * 2 * mana_size * aspect_ratio + (j % overlap_mana) * MANA_GAP;
@@ -518,6 +571,14 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
 
                 glm::mat3 trans = card_m * transform2d::Translate(x_add, CardSY - y_add);
                 items.push_back({ Mana, 9 + j + layer_change, trans });
+            }
+
+            for (int j = mana; j < mana + mana_reduction; j++) {
+                int x_add = j % overlap_mana * 2 * mana_size * aspect_ratio + (j % overlap_mana) * MANA_GAP;
+                int y_add = (j / overlap_mana) * 2 * mana_size * aspect_ratio;
+
+                glm::mat3 trans = card_m * transform2d::Translate(x_add, CardSY - y_add);
+                items.push_back({ Mana_shape, 9 + j + layer_change, trans });
             }
 
             // Draw health points
@@ -629,6 +690,16 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
                 items.push_back({ Attack, 9 + i + boost + layer_change, trans });
             }
 
+            // Draw shield points
+            int shield = unit->get_shield();
+            for (int i = 0; i < shield; i++) {
+                int y_add = i * shield_size * aspect_ratio / 3;
+                int x_add = CardSX / 2 + shield_size * aspect_ratio / 4;
+
+                auto trans = am * card_m * transform2d::Translate(x_add, y_add);
+                items.push_back({ Shield, 9 + i + boost + layer_change, trans });
+            }
+
             i++;
         }
 
@@ -690,6 +761,44 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
 
                 glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, y_add);
                 items.push_back({ Heart_shape, 3, trans });
+            }
+
+            // Draw Hero specials
+            int specials = (hero->get_max_hp() - hero->get_hp()) / hero->get_hp_trigger();
+
+            if (hero->get_do_shield_gain()) {
+                float special_size = shield_size;
+                ComplexShape *special_shape = Shield;
+
+                for (int j = 0; j < specials; j++) {
+                    int x_add = j * special_size * aspect_ratio + special_size * aspect_ratio / 2;
+                    int y_add = special_size * aspect_ratio / 1.5f;
+
+                    glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, get_hero1().get_size().y - y_add);
+                    items.push_back({ special_shape, 2, trans });
+                }
+            } else if (hero->get_do_damage()) {
+                float special_size = sword_size;
+                ComplexShape *special_shape = Attack;
+
+                for (int j = 0; j < specials; j++) {
+                    int x_add = j * special_size * aspect_ratio + special_size * aspect_ratio * 1.5;
+                    int y_add = special_size * aspect_ratio * 1.25;
+
+                    glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, get_hero1().get_size().y - y_add) * transform2d::Scale(1.75, 1.75);
+                    items.push_back({ special_shape, 2, trans });
+                }
+            } else if (hero->get_do_mana_reduction()) {
+                float special_size = mana_size;
+                ComplexShape *special_shape = Mana;
+
+                for (int j = 0; j < specials; j++) {
+                    int x_add = j * special_size * aspect_ratio * 3 + j * MANA_GAP * 2 + special_size * aspect_ratio * 3.5f;
+                    int y_add = special_size * aspect_ratio * 2;
+
+                    glm::mat3 trans = hero_m * transform2d::Translate(get_hero1().get_size().x - x_add, get_hero1().get_size().y - y_add) * transform2d::Scale(1.5, 1.5);
+                    items.push_back({ special_shape, 2, trans });
+                }
             }
         }
 
@@ -785,6 +894,16 @@ void RenderHandler::build_draw_list(std::vector<RenderItem> &items, float dt, bo
                 int y_add = i % overlap_attack * sword_size * aspect_ratio / 2;
                 int x_add = (i / overlap_attack) * sword_size * aspect_ratio / 1.5;
                 items.push_back({ Attack, 9 + i + boost, am * transform2d::Translate(x + x_add, y + y_add) });
+            }
+
+            // Draw shield points
+            int shield = unit->get_shield();
+            for (int i = 0; i < shield; i++) {
+                int y_add = i * shield_size * aspect_ratio / 3;
+                int x_add = CardSX / 2 + shield_size * aspect_ratio / 4;
+
+                auto trans = am * card_m * transform2d::Translate(x_add, y_add);
+                items.push_back({ Shield, 9 + i + boost, trans });
             }
 
             i++;

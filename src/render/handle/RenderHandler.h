@@ -80,7 +80,7 @@ class RenderHandler {
         const float sword_size = 50.0f;
         const float heart_size = 40.0f;
         const float mana_size = 20.0f;
-        const float shield_size = 80.0f;
+        const float shield_size = 70.0f;
 
         const float hover_scale_factor = 1.05;
         const float selected_scale_factor = 1.3;

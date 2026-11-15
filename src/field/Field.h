@@ -20,6 +20,8 @@ class Field {
         void add_unit(Unit *unit);
         bool has_tank();
 
+        void add_shield(int amount);
+
         std::vector<Unit *> get_legal_targets();
         std::vector<Unit *> get_ready_units();
 

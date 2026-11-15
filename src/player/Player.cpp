@@ -67,7 +67,13 @@ void Player::add_to_field(int index, bool _damaged) {
     }
 
     if (field->get_units().size() < MAX_DECK_SIZE) {
-        glm::uint8_t mana_cost = deck[index]->get_mana_cost();
+        int mana_cost = deck[index]->get_mana_cost();
+
+        // Wizzard ability
+        if (hero->get_do_mana_reduction()) {
+            mana_cost -= ((hero->get_max_hp() - hero->get_hp()) / hero->get_hp_trigger());
+        }
+        mana_cost = std::max(0, mana_cost);
 
         if (mana < mana_cost) {
             printf("Not enough mana\n");
@@ -77,6 +83,11 @@ void Player::add_to_field(int index, bool _damaged) {
 
         auto card = remove_card(index);
         Unit *unit = card->spawn_unit();
+
+        // Snowman ability
+        if (hero->get_do_shield_gain()) {
+            unit->set_shield((hero->get_max_hp() - hero->get_hp()) / hero->get_hp_trigger());
+        }
 
         // For Testing
         if (_damaged) {

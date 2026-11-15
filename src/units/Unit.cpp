@@ -15,6 +15,7 @@ Unit::Unit(const CardDef *def, ComplexShape *texture) {
     max_hp = hp;
 
     shield = def->stats.shield;
+    // shield = 3;
 
     damage = def->stats.damage;
 
@@ -81,6 +82,10 @@ void Unit::heal_hp(int amount) {
 
 void Unit::heal_shield(int amount) {
     shield = glm::clamp(shield + amount, 0, 100);
+}
+
+void Unit::set_shield(int amount) {
+    shield = glm::clamp(amount, 0, 100);
 }
 
 bool Unit::is_dead() {

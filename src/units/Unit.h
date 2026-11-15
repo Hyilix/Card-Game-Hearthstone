@@ -25,6 +25,7 @@ class Unit {
         int deal_damage(Unit *other, int amount, bool ignore_shield = false);
         void heal_hp(int amount);
         void heal_shield(int amount);
+        void set_shield(int amount);
 
         bool is_dead();
 

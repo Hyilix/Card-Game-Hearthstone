@@ -27,6 +27,12 @@ bool Field::has_tank() {
     return false;
 }
 
+void Field::add_shield(int amount) {
+    for (Unit *u : units) {
+        u->set_shield(amount);
+    }
+}
+
 std::vector<Unit *> Field::get_ready_units() {
     std::vector<Unit *> ready_units;
 

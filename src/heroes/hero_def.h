@@ -28,6 +28,6 @@ struct HeroDef {
     bool do_shield_gain; // Snowman
     int hp_trigger = 8;
 
-    HeroDef(HeroID id, std::string name, Stats stats, bool do_damage, bool do_mana_reduction, bool do_shield_gain) :
-        id(id), name(name), stats(stats), do_damage(do_damage), do_mana_reduction(do_mana_reduction), do_shield_gain(do_shield_gain) {}
+    HeroDef(HeroID id, std::string name, Stats stats, bool do_damage, bool do_mana_reduction, bool do_shield_gain, int hp_trigger) :
+        id(id), name(name), stats(stats), do_damage(do_damage), do_mana_reduction(do_mana_reduction), do_shield_gain(do_shield_gain), hp_trigger(hp_trigger) {}
 };

@@ -14,5 +14,7 @@ namespace hero_shapes {
 
     constexpr float INNER_BKGD_RATIO = 15.0f / 16.0f;
 
+    constexpr float SHAPE_RATIO = 1.0f / 2;
+
     ComplexShape *build(glm::ivec2 resolution, HeroID id);
 }

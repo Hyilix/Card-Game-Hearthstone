@@ -2,6 +2,7 @@
 
 #include <vector>
 #include <stack>
+#include <algorithm>
 
 #include "utils/glm_utils.h"
 
