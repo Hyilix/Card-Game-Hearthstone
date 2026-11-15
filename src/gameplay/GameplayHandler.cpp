@@ -36,7 +36,7 @@ Hero *GameplayHandler::generate_random_hero(glm::ivec2 resolution) {
     return new Hero(heroes::get(id), hero_shapes::build(resolution, id));
 
     // Force one
-    // return new Hero(heroes::get(HeroID::Snowman), hero_shapes::build(resolution, HeroID::Snowman));
+    return new Hero(heroes::get(HeroID::Snowman), hero_shapes::build(resolution, HeroID::Snowman));
 }
 
 std::vector<Card *> GameplayHandler::generate_random_pile(glm::ivec2 resolution) {
